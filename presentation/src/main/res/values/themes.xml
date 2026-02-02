@@ -24,6 +24,7 @@
     <attr name="switchThumbDisabled" format="color" />
     <attr name="switchTrackEnabled" format="color" />
     <attr name="switchTrackDisabled" format="color" />
+    <attr name="emojiSelected" format="color" />
 
     <style name="AppLaunchTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="android:navigationBarColor">@color/backgroundDark</item>
@@ -54,6 +55,7 @@
         <item name="switchThumbDisabled">@color/switchThumbDisabledLight</item>
         <item name="switchTrackEnabled">@color/switchTrackEnabledLight</item>
         <item name="switchTrackDisabled">@color/switchTrackDisabledLight</item>
+        <item name="emojiSelected">@color/emojiSelectedBackgroundLight</item>
         <item name="windowActionBar">false</item>
     </style>
 
