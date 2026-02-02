@@ -42,6 +42,7 @@
         <item name="switchThumbDisabled">@color/switchThumbDisabledDark</item>
         <item name="switchTrackEnabled">@color/switchTrackEnabledDark</item>
         <item name="switchTrackDisabled">@color/switchTrackDisabledDark</item>
+        <item name="emojiSelected">@color/emojiSelectedBackgroundDark</item>
         <item name="windowActionBar">false</item>
     </style>
 
