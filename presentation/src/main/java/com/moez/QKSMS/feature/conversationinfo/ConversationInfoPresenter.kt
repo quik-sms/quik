@@ -158,11 +158,11 @@ class ConversationInfoPresenter @Inject constructor(
                 .autoDisposable(view.scope())
                 .subscribe()
 
-        // Toggle if messages should send as group or to each person individually
+        // Toggle if messages should be sent to a group or individually
         view.sendAsGroupClicks()
             .observeOn(Schedulers.io())
             .withLatestFrom(conversation) { _, conversation ->
-                conversationRepo.updateSendAsGroup(
+                conversationRepo.setSendAsGroup(
                     conversation.id,
                     !conversation.sendAsGroup
                 )
