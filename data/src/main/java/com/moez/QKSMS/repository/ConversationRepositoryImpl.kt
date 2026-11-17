@@ -272,6 +272,7 @@ class ConversationRepositoryImpl @Inject constructor(
 
     override fun getConversations(vararg threadIds: Long): RealmResults<Conversation> =
         Realm.getDefaultInstance()
+            .apply { refresh() }
             .where(Conversation::class.java)
             .anyOf("id", threadIds)
             .findAll()
