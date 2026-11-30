@@ -53,7 +53,7 @@ interface ConversationRepository {
 
     fun getConversationAndLastSenderContactName(threadId: Long): Pair<Conversation?, String?>?
 
-    fun getConversations(vararg threadIds: Long): RealmResults<Conversation>
+    fun getConversations(vararg threadIds: Long): List<Conversation>
 
     fun getUnmanagedConversations(): Observable<List<Conversation>>
 
