@@ -491,4 +491,6 @@
     <string name="deduplicating_messages_failed">Не удалось выполнить дедупликацию сообщений, повторите попытку</string>
     <string name="about_developer">Команда замечательных людей со всего мира!</string>
     <string name="notification_foreground_worker_channel_name">Канал уведомлений при получении сообщений</string>
+    <string name="main_permission_dismiss">Отклонить</string>
+    <string name="message_status_sim">SIM-карта %1$d</string>
 </resources>
