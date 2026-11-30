@@ -46,7 +46,7 @@ class BlockingDialog @Inject constructor(
 
     fun show(activity: Activity, conversationIds: List<Long>, block: Boolean) = GlobalScope.launch {
         val addresses = conversationIds.toLongArray()
-                .let { conversationRepo.getConversations(*it) }
+                .let { conversationRepo.getConversationsSnapshot(*it) }
                 .flatMap { conversation -> conversation.recipients }
                 .map { it.address }
                 .distinct()
