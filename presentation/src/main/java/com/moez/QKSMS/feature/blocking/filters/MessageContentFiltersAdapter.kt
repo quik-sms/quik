@@ -19,8 +19,8 @@
 package dev.octoshrimpy.quik.feature.blocking.filters
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import dev.octoshrimpy.quik.R
 import dev.octoshrimpy.quik.common.base.QkRealmAdapter
 import dev.octoshrimpy.quik.common.base.QkBindingViewHolder
@@ -45,10 +45,14 @@ class MessageContentFiltersAdapter : QkRealmAdapter<MessageContentFilter, QkBind
 
     override fun onBindViewHolder(holder: QkBindingViewHolder<MessageContentFilterListItemBinding>, position: Int) {
         val item = getItem(position)!!
-        holder.binding.caseIcon.visibility = if (item.caseSensitive) View.VISIBLE else View.GONE
-        holder.binding.regexIcon.visibility = if (item.isRegex) View.VISIBLE else View.GONE
-        holder.binding.contactsIcon.visibility = if (item.includeContacts) View.VISIBLE else View.GONE
-        holder.binding.filter.text = item.value
+        val context = holder.binding.root.context
+        holder.binding.caseIcon.isVisible = item.caseSensitive || item.senderCaseSensitive
+        holder.binding.regexIcon.isVisible = item.isRegex || item.senderIsRegex
+        holder.binding.contactsIcon.isVisible = item.includeContacts
+        holder.binding.sender.isVisible = item.senderValue.isNotEmpty()
+        holder.binding.sender.text = context.getString(R.string.message_content_filters_sender_prefix, item.senderValue)
+        holder.binding.filter.isVisible = item.value.isNotEmpty()
+        holder.binding.filter.text = context.getString(R.string.message_content_filters_content_prefix, item.value)
     }
 
 }

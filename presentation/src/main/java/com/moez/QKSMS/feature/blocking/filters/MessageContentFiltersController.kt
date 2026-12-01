@@ -27,6 +27,7 @@ import com.uber.autodispose.autoDisposable
 import dev.octoshrimpy.quik.R
 import dev.octoshrimpy.quik.common.base.QkController
 import dev.octoshrimpy.quik.common.util.Colors
+import dev.octoshrimpy.quik.common.util.extensions.makeToast
 import dev.octoshrimpy.quik.common.util.extensions.setBackgroundTint
 import dev.octoshrimpy.quik.common.util.extensions.setTint
 import dev.octoshrimpy.quik.common.widget.PreferenceView
@@ -90,29 +91,48 @@ class MessageContentFiltersController : QkController<MessageContentFiltersContro
             .autoDisposable(scope())
             .subscribe { pref ->
                 pref.checkbox?.let { it.isChecked = !it.isChecked }
-                val regexChecked = layout.regexp.checkbox?.isChecked ?: false
-                layout.caseSensitivity.isEnabled = !regexChecked
+                layout.caseSensitivity.isEnabled = !layout.regexp.isChecked()
+                layout.senderCaseSensitivity.isEnabled = !layout.senderRegexp.isChecked()
             }
 
         val dialog = AlertDialog.Builder(activity!!)
                 .setView(layout.root)
                 .setPositiveButton(R.string.message_content_filters_dialog_create) { _, _ ->
-                    var text = layout.input.text.toString();
-                    if (!text.isBlank()) {
-                        val regexChecked = layout.regexp.checkbox?.isChecked ?: false
-                        if (!regexChecked) text = text.trim()
-                        saveFilterSubject.onNext(
-                            MessageContentFilterData(
-                                text,
-                                (layout.caseSensitivity.checkbox?.isChecked == true) && !regexChecked,
-                                regexChecked,
-                                layout.contacts.checkbox?.isChecked == true
-                            )
-                        )
-                    }
+                    createFilter(layout)?.let(saveFilterSubject::onNext)
                 }
                 .setNegativeButton(R.string.button_cancel) { _, _ -> }
         dialog.show()
     }
+
+    private fun createFilter(layout: MessageContentFiltersAddDialogBinding): MessageContentFilterData? {
+        val contentRegex = layout.regexp.isChecked()
+        val senderRegex = layout.senderRegexp.isChecked()
+        val content = layout.input.text.toString().let { if (contentRegex) it else it.trim() }
+        val sender = layout.senderInput.text.toString().let { if (senderRegex) it else it.trim() }
+
+        if (content.isBlank() && sender.isBlank()) {
+            activity?.makeToast(R.string.message_content_filters_empty_filter)
+            return null
+        }
+
+        if ((contentRegex && !isValidRegex(content)) || (senderRegex && !isValidRegex(sender))) {
+            activity?.makeToast(R.string.message_content_filters_invalid_regex)
+            return null
+        }
+
+        return MessageContentFilterData(
+            value = if (content.isBlank()) "" else content,
+            caseSensitive = layout.caseSensitivity.isChecked() && !contentRegex,
+            isRegex = contentRegex,
+            includeContacts = layout.contacts.isChecked(),
+            senderValue = if (sender.isBlank()) "" else sender,
+            senderCaseSensitive = layout.senderCaseSensitivity.isChecked() && !senderRegex,
+            senderIsRegex = senderRegex
+        )
+    }
+
+    private fun isValidRegex(pattern: String): Boolean = runCatching { Regex(pattern) }.isSuccess
+
+    private fun PreferenceView.isChecked(): Boolean = checkbox?.isChecked == true
 
 }
