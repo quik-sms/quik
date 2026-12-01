@@ -20,14 +20,14 @@ package dev.octoshrimpy.quik.feature.compose.part
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.media.AudioAttributes
 import android.media.MediaMetadataRetriever
 import android.media.MediaMetadataRetriever.METADATA_KEY_TITLE
 import android.view.View
 import android.widget.SeekBar
 import com.moez.QKSMS.common.QkMediaPlayer
 import dev.octoshrimpy.quik.R
-import dev.octoshrimpy.quik.common.Navigator
+import dev.octoshrimpy.quik.common.AudioPlaybackController
+import dev.octoshrimpy.quik.common.AudioPlaybackController.State
 import dev.octoshrimpy.quik.common.base.QkViewHolder
 import dev.octoshrimpy.quik.common.util.Colors
 import dev.octoshrimpy.quik.common.util.extensions.resolveThemeColor
@@ -38,67 +38,87 @@ import dev.octoshrimpy.quik.common.widget.BubbleImageView
 import dev.octoshrimpy.quik.databinding.MmsAudioPreviewListItemBinding
 import dev.octoshrimpy.quik.extensions.isAudio
 import dev.octoshrimpy.quik.extensions.resourceExists
-import dev.octoshrimpy.quik.feature.compose.MessagesAdapter
 import dev.octoshrimpy.quik.model.Message
 import dev.octoshrimpy.quik.model.MmsPart
 import dev.octoshrimpy.quik.util.GlideApp
-import io.reactivex.Observable
-import io.reactivex.android.schedulers.AndroidSchedulers
-import io.reactivex.schedulers.Schedulers
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 
-class AudioBinder @Inject constructor(colors: Colors, private val context: Context) :
-    PartBinder() {
+class AudioBinder @Inject constructor(
+    colors: Colors,
+    private val context: Context,
+    private val audioController: AudioPlaybackController,
+) : PartBinder() {
 
-    @Inject lateinit var navigator: Navigator
+    companion object {
+        /**
+         * Draws a single audio bubble for [partId] according to the app-wide [playback] state.
+         * Used for the first bind of a bubble and for every later update.
+         */
+        fun render(
+            binding: MmsAudioPreviewListItemBinding,
+            partId: Long,
+            playback: AudioPlaybackController.Playback
+        ) {
+            if (playback.partId == partId) {
+                when (playback.state) {
+                    State.Playing -> uiToPlaying(binding)
+                    State.Paused -> uiToPaused(binding)
+                    // still loading, so there is no duration or position yet
+                    State.Preparing, State.Idle -> uiToStopped(binding)
+                }
+            } else
+                uiToStopped(binding)
+        }
+
+        private fun updateSeekBar(binding: MmsAudioPreviewListItemBinding) {
+            val duration: Int
+            val position: Int
+            try {
+                duration = QkMediaPlayer.duration
+                position = QkMediaPlayer.currentPosition
+            } catch (e: Exception) {
+                return  // player is in a state that can't report these yet
+            }
+
+            binding.seekBar.isEnabled = true
+            if (binding.seekBar.max != duration)
+                binding.seekBar.max = duration
+            // don't fight the user's finger while they are dragging
+            if (!binding.seekBar.isPressed)
+                binding.seekBar.progress = position
+        }
+
+        private fun uiToPlaying(binding: MmsAudioPreviewListItemBinding) {
+            updateSeekBar(binding)
+            binding.playPause.setImageResource(R.drawable.exo_icon_pause)
+            binding.metadataTitle.isSelected = true     // start marquee
+        }
+
+        private fun uiToPaused(binding: MmsAudioPreviewListItemBinding) {
+            updateSeekBar(binding)
+            binding.playPause.setImageResource(R.drawable.exo_icon_play)
+        }
+
+        private fun uiToStopped(binding: MmsAudioPreviewListItemBinding) {
+            binding.seekBar.progress = 0
+            binding.seekBar.max = 0
+            binding.seekBar.isEnabled = false
+            binding.playPause.setImageResource(R.drawable.exo_icon_play)
+            binding.metadataTitle.isSelected = false   // stop marquee
+        }
+    }
 
     override val partLayout = R.layout.mms_audio_preview_list_item
     override var theme = colors.theme()
 
     override fun canBindPart(part: MmsPart) = part.isAudio()
 
-    var audioState = MessagesAdapter.AudioState(-1, QkMediaPlayer.PlayingState.Stopped)
-
-    private fun startSeekBarUpdateTimer() {
-        audioState.apply {
-            seekBarUpdater?.dispose()
-            seekBarUpdater = Observable.interval(500, TimeUnit.MILLISECONDS)
-                .subscribeOn(Schedulers.single())
-                .observeOn(AndroidSchedulers.mainThread())
-                .doOnNext {
-                    viewHolder?.let { holder ->
-                        val binding = MmsAudioPreviewListItemBinding.bind(holder.itemView)
-                        binding.seekBar.progress = QkMediaPlayer.currentPosition
-                    }
-                }
-                .subscribe()
-        }
-    }
-
-    private fun uiToPlaying(binding: MmsAudioPreviewListItemBinding) {
-        binding.seekBar.max = QkMediaPlayer.duration
-        binding.seekBar.isEnabled = true
-        binding.seekBar.progress = QkMediaPlayer.currentPosition
-        binding.playPause.setImageResource(R.drawable.exo_icon_pause)
-        binding.playPause.tag = QkMediaPlayer.PlayingState.Playing
-        binding.metadataTitle.isSelected = true     // start marquee
-    }
-
-    private fun uiToPaused(binding: MmsAudioPreviewListItemBinding) {
-        binding.playPause.setImageResource(R.drawable.exo_icon_play)
-        binding.playPause.tag = QkMediaPlayer.PlayingState.Paused
-    }
-
-    private fun uiToStopped(binding: MmsAudioPreviewListItemBinding) {
-        binding.seekBar.progress = 0
-        binding.seekBar.max = 0
-        binding.seekBar.isEnabled = false
-        binding.playPause.setImageResource(R.drawable.exo_icon_play)
-        binding.playPause.tag = QkMediaPlayer.PlayingState.Stopped
-        binding.metadataTitle.isSelected = false   // stop marquee
-    }
+    /**
+     * Each audio bubble is added here as it is bound, so the screen
+     * can redraw them all when playback changes.
+     */
+    var audioBubbles: MutableMap<View, Long>? = null
 
     override fun bindPart(
         holder: QkViewHolder,
@@ -112,86 +132,22 @@ class AudioBinder @Inject constructor(colors: Colors, private val context: Conte
         // click on background - passes back to compose view model
         holder.itemView.setOnClickListener { clicks.onNext(part.id) }
 
-        // play/pause button click handling
+        // play/pause button click handling. what to do depends on the app-wide playback state, not
+        // on anything stored in this view, so it is right even after the screen was recreated
         binding.playPause.setOnClickListener {
-            when (binding.playPause.tag) {
-                QkMediaPlayer.PlayingState.Playing -> {
-                    if (audioState.partId == part.id) {
-                        QkMediaPlayer.pause()
-                        uiToPaused(binding)
-                        audioState.state = QkMediaPlayer.PlayingState.Paused
-
-                        // stop progress bar update timer
-                        audioState.seekBarUpdater?.dispose()
-                    }
-                }
-                QkMediaPlayer.PlayingState.Paused -> {
-                    if (audioState.partId == part.id) {
-                        QkMediaPlayer.start()
-                        uiToPlaying(binding)
-                        audioState.state = QkMediaPlayer.PlayingState.Playing
-
-                        // start progress bar update timer
-                        startSeekBarUpdateTimer()
-                    }
-                }
-                else -> {
-                    if (part.getUri().resourceExists(context)) {
-                        QkMediaPlayer.reset() // make sure reset before trying to (re-)use
-
-                        QkMediaPlayer.setOnPreparedListener {
-                            // start media playing
-                            QkMediaPlayer.start()
-
-                            uiToPlaying(binding)
-
-                            // set current view holder and part as active
-                            audioState.apply {
-                                audioState.state = QkMediaPlayer.PlayingState.Playing
-                                partId = part.id
-                                viewHolder = holder
-                            }
-
-                            // start progress bar update timer
-                            startSeekBarUpdateTimer()
-                        }
-
-                        QkMediaPlayer.setOnCompletionListener {   // also called on error because we don't have an onerrorlistener
-                            audioState.apply {
-                                // if this part is currently active, set it to stopped and inactive
-                                if ((partId == part.id) && (viewHolder != null)) {
-                                    val stoppedBinding = MmsAudioPreviewListItemBinding.bind(viewHolder!!.itemView)
-                                    uiToStopped(stoppedBinding)
-                                }
-
-                                state = QkMediaPlayer.PlayingState.Stopped
-                                partId = -1
-                                viewHolder = null
-                            }
-                        }
-
-                        // start the media player play sequence
-                        QkMediaPlayer.setAudioAttributes(
-                            AudioAttributes.Builder()
-                                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)     // music, maybe?? could be voice. don't want to use CONTENT_TYPE_UNKNOWN though
-                                .setUsage(AudioAttributes.USAGE_MEDIA)
-                                .build()
-                        )
-
-                        QkMediaPlayer.setDataSource(context, part.getUri())
-
-                        QkMediaPlayer.prepareAsync()
-                    }
-                }
+            val playback = audioController.current
+            if ((playback.partId != part.id) || (playback.state == State.Idle)) {
+                if (part.getUri().resourceExists(context))
+                    audioController.play(part.id, part.getUri())
+            } else when (playback.state) {
+                State.Playing -> audioController.pause()
+                State.Paused -> audioController.resume()
+                else -> { /* still preparing, ignore */ }
             }
         }
 
-        // if this item is the active active audio item update the active view holder
-        if (audioState.partId == part.id)
-            audioState.viewHolder = holder
-        // else, this is not the active item so ensure the stored view holder is not this one
-        else if (audioState.viewHolder == holder)
-            audioState.viewHolder = null
+        // register as an audio bubble so the screen can redraw it when playback changes
+        audioBubbles?.put(holder.itemView, part.id)
 
         // tint colours
         val secondaryColor =
@@ -217,7 +173,7 @@ class AudioBinder @Inject constructor(colors: Colors, private val context: Conte
                 override fun onProgressChanged(p0: SeekBar?, progress: Int, fromUser: Boolean) {
                     // if seek was initiated by the user and this part is currently playing
                     if (fromUser)
-                        QkMediaPlayer.seekTo(progress)
+                        audioController.seekTo(part.id, progress)
                 }
                 override fun onStartTrackingTouch(p0: SeekBar?) { /* nothing */ }
                 override fun onStopTrackingTouch(p0: SeekBar?) { /* nothing */ }
@@ -226,18 +182,12 @@ class AudioBinder @Inject constructor(colors: Colors, private val context: Conte
 
         // playPause button
         binding.playPause.apply {
-            if ((audioState.partId == part.id) &&
-                (audioState.state == QkMediaPlayer.PlayingState.Playing))
-                uiToPlaying(binding)
-            else if ((audioState.partId == part.id) &&
-                (audioState.state == QkMediaPlayer.PlayingState.Paused))
-                uiToPaused(binding)
-            else
-                uiToStopped(binding)
-
             setTint(secondaryColor)
             setBackgroundTint(primaryColor)
         }
+
+        // show whatever the app-wide playback state says about this part
+        render(binding, part.id, audioController.current)
 
         MediaMetadataRetriever().apply {
             try {
