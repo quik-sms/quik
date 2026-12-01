@@ -491,4 +491,6 @@
     <string name="compose_reactions_title">Reakce</string>
     <string name="about_developer">Skvělý tým lidí z celého světa!</string>
     <string name="notification_foreground_worker_channel_name">Oznámení pro pracovníka o přijetí zprávy</string>
+    <string name="main_permission_dismiss">Zavřít</string>
+    <string name="message_status_sim">SIM %1$d</string>
 </resources>
