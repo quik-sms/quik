@@ -532,9 +532,14 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
         binding.simIndex.text = state.subscription?.simSlotIndex?.plus(1)?.toString()
 
         // show either send, audio msg record, or sendScheduled button
-        binding.send.visibility = if (state.canSend && !state.loading && state.scheduled == 0L) View.VISIBLE else View.INVISIBLE
-        binding.recordAudioMsg.visibility = if (state.canSend && !state.loading) View.INVISIBLE else View.VISIBLE
-        binding.scheduledSend.visibility = if (state.canSend && (state.scheduled != 0L) && !state.loading) View.VISIBLE else View.INVISIBLE
+        val canSendNow = state.canSend && !state.loading
+        val hideMic = !prefs.showMic.get()
+        binding.send.visibility =
+            if (state.scheduled == 0L && (canSendNow || hideMic)) View.VISIBLE else View.INVISIBLE
+        binding.scheduledSend.visibility =
+            if (state.scheduled != 0L && (canSendNow || hideMic)) View.VISIBLE else View.INVISIBLE
+        binding.recordAudioMsg.visibility =
+            if (hideMic || canSendNow) View.INVISIBLE else View.VISIBLE
 
         // if not in editing mode, and there are no non-me participants that can be sent to,
         // hide controls that allow constructing a reply and inform user no valid recipients
