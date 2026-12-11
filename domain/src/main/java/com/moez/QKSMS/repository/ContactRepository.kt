@@ -43,4 +43,6 @@ interface ContactRepository {
 
     fun isContact(address: String): Boolean
 
+    fun getContactName(address: String): String?
+
 }
