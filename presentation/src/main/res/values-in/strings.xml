@@ -53,13 +53,13 @@
     <string name="inbox_search_empty_text">Tidak ada hasil</string>
     <string name="archived_empty_text">Arsip percakapan anda akan ditampilkan di sini</string>
     <string name="main_fab_cd">Mulai percakapan baru</string>
-    <string name="main_default_sms_title">Love texting again</string>
+    <string name="main_default_sms_title">Senang berkirim pesan lagi</string>
     <string name="main_default_sms_message">Tetapkan QUIK sebagai aplikasi SMS default anda</string>
     <string name="main_default_sms_change">Ubah</string>
     <string name="main_permission_required">Membutuhkan izin</string>
     <string name="main_permission_sms">QUIK membutuhkan izin untuk mengirim dan membaca pesan SMS</string>
     <string name="main_permission_contacts">QUIK membutuhkan izin untuk membaca kontak anda</string>
-    <string name="main_permission_notifications">QUIK needs permission to display notifications</string>
+    <string name="main_permission_notifications">QUIK memerlukan ijin untuk menampilkan notifikasi</string>
     <string name="main_permission_allow">Izinkan</string>
     <string name="drawer_inbox">Kotak masuk</string>
     <string name="drawer_archived">Diarsipkan</string>
@@ -75,7 +75,7 @@
     <string name="rate_dismiss">ABAIKAN</string>
     <string name="dialog_delete_title">Hapus</string>
     <plurals name="dialog_delete_message">
-        <item quantity="other">Apakah anda yakin ingin menghapus percakapan ini?</item>
+        <item quantity="other">Apakah anda yakin ingin menghapus %d percakapan ini?</item>
     </plurals>
     <string-array name="message_options">
         <item>Salin teks</item>
@@ -143,8 +143,8 @@
     <string name="backup_restoring">Memulihkan cadangan pesan</string>
     <string name="backup_loading">Memuat…</string>
     <string name="backup_never">Tidak pernah</string>
-    <string name="backup_location_title">Backup location</string>
-    <string name="backup_location_summary">Set folder</string>
+    <string name="backup_location_title">Lokasi pencadangan</string>
+    <string name="backup_location_summary">Pilih folder</string>
     <string name="backup_restore_title">Pulihkan</string>
     <string name="backup_restore_summary">Pilih cadangan</string>
     <string name="backup_restore_error_backup">Pencadangan sedang berlangsung…</string>
@@ -152,12 +152,12 @@
     <string name="backup_restore_confirm_title">Pulihkan dari cadangan</string>
     <string name="backup_restore_stop_title">Setop pemulihan</string>
     <string name="backup_restore_stop_message">Pesan yang telah dipulihkan akan tetap berada di perangkat anda</string>
-    <string name="backup_select_location_rationale_title">Select backup location</string>
-    <string name="backup_select_location_rationale_message">Please select a folder to save your backups to</string>
-    <string name="backup_details">%1$s\n%2$d messages</string>
+    <string name="backup_select_location_rationale_title">Pilih lokasi pencadangan</string>
+    <string name="backup_select_location_rationale_message">Mohon pilih folder sebagai tempat menyimpan pencadangan</string>
+    <string name="backup_details">%1$s\n%2$d pesan</string>
     <string name="backup_selected_backup_error_title">Error</string>
-    <string name="backup_selected_backup_error_message">Couldn\'t read backup file</string>
-    <string name="backup_selected_backup_details_title">Backup details</string>
+    <string name="backup_selected_backup_error_message">Tidak dapat membaca file pencadangan</string>
+    <string name="backup_selected_backup_details_title">Detil pencadangan</string>
     <string name="backup_restore_dialog_title">Cadangan</string>
     <string name="backup_restore_dialog_empty">Cadangan tidak ditemukan</string>
     <string name="backup_disclaimer">Saat ini, Cadangan dan Pemulihan hanya mendukung pesan SMS. Dukungan MMS dan cadangan terjadwal akan segera datang!</string>
@@ -172,7 +172,7 @@
     <string name="scheduled_empty_description">Otomatis mengirim pesan pada waktu yang anda inginkan</string>
     <string name="scheduled_empty_message_1">Hai! Kapan kamu ulang tahun?</string>
     <string name="scheduled_empty_message_2">23 Desember</string>
-    <string name="scheduled_empty_message_3">Selamat ulang tahun! Aku teman yang baik kan?, selalu ingat ulang tahunmu.</string>
+    <string name="scheduled_empty_message_3">Selamat ulang tahun! Lihat betapa baiknya aku sebagai teman, selalu ingat ulang tahunmu</string>
     <!--&#x200A; is a special character required at the end of this string to fix it's formatting in the app -->
     <string name="scheduled_empty_message_3_timestamp">Mengirim pada tanggal 23 Desember</string>
     <string name="scheduled_compose_cd">Jadwalkan pesan</string>
@@ -464,4 +464,6 @@
     <string name="error_stt_toast">Maaf, terjadi kesalahan saat memuat penyedia Ucapan-ke-Teks.</string>
     <string name="stt_toast_extra_prompt">Ucapkan pesan Anda</string>
     <string name="messages_text_share_file_error">Ups! Terjadi kesalahan saat berbagi</string>
+    <string name="message_status_sim">SIM %1$d</string>
+    <string name="main_permission_dismiss">Abaikan</string>
 </resources>
