@@ -62,6 +62,9 @@
     <color name="switchTrackDisabledLight">#D6D6D6</color>
     <color name="switchTrackDisabledDark">#383838</color>
 
+    <color name="emojiSelectedBackgroundLight">#ECECEC</color>
+    <color name="emojiSelectedBackgroundDark">#B9B9B9</color>
+
     <!-- This colour should only ever be used for attrs with the tools tag -->
     <color name="tools_theme">#00838F</color>
 
