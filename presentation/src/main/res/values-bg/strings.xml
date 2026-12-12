@@ -378,4 +378,6 @@
     <string name="compose_reactions_title">Емоции</string>
     <string name="about_developer">Група прекрасни хора от цял свят!</string>
     <string name="notification_foreground_worker_channel_name">Известия на нишката, получаваща съобщения</string>
+    <string name="main_permission_dismiss">Затваряне</string>
+    <string name="message_status_sim">SIM-карта%1$d</string>
 </resources>
