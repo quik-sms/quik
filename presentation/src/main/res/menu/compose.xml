@@ -28,6 +28,13 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/sendAsGroup"
+        android:icon="@drawable/ic_people_black_24dp"
+        android:title="@string/compose_send_group_title"
+        android:visible="false"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/call"
         android:icon="@drawable/ic_call_white_24dp"
         android:title="@string/menu_call"

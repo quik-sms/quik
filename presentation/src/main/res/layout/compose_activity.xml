@@ -104,7 +104,7 @@
         tools:progressTint="@color/tools_theme" />
 
     <androidx.constraintlayout.widget.Group
-        android:id="@+id/sendAsGroup"
+        android:id="@+id/sendAsGroupContainer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="gone"
