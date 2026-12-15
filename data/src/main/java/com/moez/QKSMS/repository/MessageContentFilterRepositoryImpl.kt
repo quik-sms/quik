@@ -18,6 +18,7 @@
  */
 package dev.octoshrimpy.quik.repository
 
+import dev.octoshrimpy.quik.blocking.MessageFilterMatcher
 import dev.octoshrimpy.quik.model.MessageContentFilter
 import dev.octoshrimpy.quik.model.MessageContentFilterData
 import io.realm.Realm
@@ -32,7 +33,18 @@ class MessageContentFilterRepositoryImpl @Inject constructor() : MessageContentF
                 .max("id")?.toLong() ?: -1
 
             realm.executeTransaction {
-                realm.insert(MessageContentFilter(maxId + 1, data.value, data.caseSensitive, data.isRegex, data.includeContacts))
+                realm.insert(
+                    MessageContentFilter(
+                        maxId + 1,
+                        data.value,
+                        data.caseSensitive,
+                        data.isRegex,
+                        data.includeContacts,
+                        data.senderValue,
+                        data.senderCaseSensitive,
+                        data.senderIsRegex
+                    )
+                )
             }
         }
     }
@@ -52,21 +64,16 @@ class MessageContentFilterRepositoryImpl @Inject constructor() : MessageContentF
 
     override fun isBlocked(messageBody: String, address: String, contactsRepo: ContactRepository): Boolean {
         val isContact = contactsRepo.isContact(address)
+        val contactName by lazy { if (isContact) contactsRepo.getContactName(address) else null }
 
         return Realm.getDefaultInstance().use { realm ->
             realm.where(MessageContentFilter::class.java)
                 .findAll()
                 .any { filter ->
-                    if (isContact && !filter.includeContacts) {
-                        false
-                    } else if (filter.isRegex) {
-                        Regex(filter.value).matches(messageBody)
-                    } else if (filter.caseSensitive) {
-                        val regexp = "[\\s\\S]*\\b" + Regex.escape(filter.value) + "\\b[\\s\\S]*"
-                        Regex(regexp).matches(messageBody)
-                    } else {
-                        val regexp = "[\\s\\S]*\\b" + Regex.escape(filter.value.lowercase()) + "\\b[\\s\\S]*"
-                        Regex(regexp).matches(messageBody.lowercase())
+                    when {
+                        !isContact -> MessageFilterMatcher.matches(filter, messageBody, address)
+                        !filter.includeContacts -> false
+                        else -> MessageFilterMatcher.matches(filter, messageBody, address, contactName)
                     }
                 }
         }

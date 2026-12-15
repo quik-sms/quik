@@ -37,7 +37,7 @@ class QkRealmMigration @Inject constructor(
 ) : RealmMigration {
 
     companion object {
-        const val SCHEMA_VERSION: Long = 15
+        const val SCHEMA_VERSION: Long = 16
     }
 
     @SuppressLint("ApplySharedPref")
@@ -298,6 +298,20 @@ class QkRealmMigration @Inject constructor(
             }
 
             version ++
+        }
+
+        if (version == 15L) {
+            realm.schema.get("MessageContentFilter")
+                ?.addField("senderValue", String::class.java, FieldAttribute.REQUIRED)
+                ?.addField("senderCaseSensitive", Boolean::class.java, FieldAttribute.REQUIRED)
+                ?.addField("senderIsRegex", Boolean::class.java, FieldAttribute.REQUIRED)
+                ?.transform { filter ->
+                    filter.setString("senderValue", "")
+                    filter.setBoolean("senderCaseSensitive", false)
+                    filter.setBoolean("senderIsRegex", false)
+                }
+
+            version++
         }
 
         check(version >= SCHEMA_VERSION) {

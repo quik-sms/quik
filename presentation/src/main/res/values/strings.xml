@@ -371,6 +371,13 @@
     <string name="message_content_filters_dialog_regex_switch">Regular expression</string>
     <string name="message_content_filters_dialog_contacts_switch">Include contacts</string>
     <string name="message_content_filters_dialog_create">Create</string>
+    <string name="message_content_filters_dialog_sender_section">Sender</string>
+    <string name="message_content_filters_dialog_content_section">Content</string>
+    <string name="message_content_filters_dialog_sender_hint">Number, name or regular expression</string>
+    <string name="message_content_filters_sender_prefix">Sender: %s</string>
+    <string name="message_content_filters_content_prefix">Content: %s</string>
+    <string name="message_content_filters_invalid_regex">Invalid regular expression</string>
+    <string name="message_content_filters_empty_filter">Enter a sender or content to filter</string>
 
     <string name="blocked_messages_title">Blocked messages</string>
     <string name="blocked_messages_empty">Your blocked messages will appear here</string>

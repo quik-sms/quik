@@ -9,12 +9,18 @@ open class MessageContentFilter(
         var value: String = "",
         var caseSensitive: Boolean = false,
         var isRegex: Boolean = false,
-        var includeContacts: Boolean = false
+        var includeContacts: Boolean = false,
+        var senderValue: String = "",
+        var senderCaseSensitive: Boolean = false,
+        var senderIsRegex: Boolean = false
 ) : RealmObject()
 
 data class MessageContentFilterData(
         var value: String = "",
         var caseSensitive: Boolean = false,
         var isRegex: Boolean = false,
-        var includeContacts: Boolean = false
+        var includeContacts: Boolean = false,
+        var senderValue: String = "",
+        var senderCaseSensitive: Boolean = false,
+        var senderIsRegex: Boolean = false
 )
