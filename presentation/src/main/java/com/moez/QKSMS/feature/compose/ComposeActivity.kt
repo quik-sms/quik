@@ -68,6 +68,7 @@ import dev.octoshrimpy.quik.common.base.QkThemedActivity
 import dev.octoshrimpy.quik.common.util.DateFormatter
 import dev.octoshrimpy.quik.common.util.extensions.autoScrollToStart
 import dev.octoshrimpy.quik.common.util.extensions.dpToPx
+import dev.octoshrimpy.quik.common.util.extensions.getColorCompat
 import dev.octoshrimpy.quik.common.util.extensions.hideKeyboard
 import dev.octoshrimpy.quik.common.util.extensions.makeToast
 import dev.octoshrimpy.quik.common.util.extensions.scrapViews
@@ -465,6 +466,11 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
                 && state.query.isEmpty() && state.hasScheduledMessages
         binding.toolbar.menu.findItem(R.id.select_all)?.isVisible = !state.editingMode && (messageAdapter.itemCount > 1) && state.selectedMessages != 0
         binding.toolbar.menu.findItem(R.id.add)?.isVisible = state.editingMode
+        binding.toolbar.menu.findItem(R.id.sendAsGroup)?.isVisible = !state.editingMode
+        binding.toolbar.menu.findItem(R.id.sendAsGroup)?.setIcon(if (state.sendAsGroup) R.drawable.ic_people_black_24dp else R.drawable.ic_campaign_black_24dp)
+        binding.toolbar.menu.findItem(R.id.sendAsGroup)?.icon
+            ?.setTintList(ColorStateList.valueOf(getColorCompat(R.color.textSecondary)))
+        binding.toolbar.menu.findItem(R.id.sendAsGroup)?.setTitle(if (state.sendAsGroup) R.string.compose_send_group_title else R.string.compose_send_group_title_off)
         binding.toolbar.menu.findItem(R.id.call)?.isVisible = !state.editingMode && state.selectedMessages == 0
                 && state.query.isEmpty()
         binding.toolbar.menu.findItem(R.id.info)?.isVisible = !state.editingMode && state.selectedMessages == 0
@@ -485,7 +491,7 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
 
         binding.loading.setVisible(state.loading)
 
-        binding.sendAsGroup.isVisible = state.editingMode && state.recipientCount > 1
+        binding.sendAsGroupContainer.isVisible = state.editingMode && state.recipientCount > 1
         binding.sendAsGroupSwitch.isChecked = state.sendAsGroup
         binding.sendAsGroupSummary.setText(
             if (binding.sendAsGroupSwitch.isChecked) R.string.compose_send_group_summary_on
