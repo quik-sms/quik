@@ -71,6 +71,7 @@ import dev.octoshrimpy.quik.databinding.MessageListItemOutBinding
 import dev.octoshrimpy.quik.util.PhoneNumberUtils
 import dev.octoshrimpy.quik.util.Preferences
 import io.reactivex.disposables.Disposable
+import io.reactivex.rxkotlin.addTo
 import io.reactivex.subjects.PublishSubject
 import io.reactivex.subjects.Subject
 import io.realm.RealmResults
@@ -263,7 +264,7 @@ class MessagesAdapter @Inject constructor(
                 binding.resendIcon.clicks().subscribe {
                     resendClicks.onNext(message.id)
                     binding.resendIcon.visibility = View.GONE
-                }
+                }.addTo(holder.disposables)
             } else {
                 binding.resendIcon.visibility = View.GONE
             }
@@ -537,5 +538,10 @@ class MessagesAdapter @Inject constructor(
             return super.get(key)?.takeIf { it.isValid }
         }
 
+    }
+
+    override fun onViewRecycled(holder: QkViewHolder) {
+        super.onViewRecycled(holder)
+        holder.disposables.clear()
     }
 }
