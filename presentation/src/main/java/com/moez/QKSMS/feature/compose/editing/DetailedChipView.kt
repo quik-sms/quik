@@ -35,16 +35,15 @@ class DetailedChipView(context: Context) : RelativeLayout(context) {
 
     @Inject lateinit var colors: Colors
 
-    private val binding: ContactChipDetailedBinding
+    private val binding: ContactChipDetailedBinding =
+        ContactChipDetailedBinding.inflate(LayoutInflater.from(context), this, true)
 
     init {
-        binding = ContactChipDetailedBinding.inflate(LayoutInflater.from(context), this, true)
         appComponent.inject(this)
 
         setOnClickListener { hide() }
 
-        visibility = View.GONE
-
+        visibility = GONE
         isFocusable = true
         isFocusableInTouchMode = true
     }
@@ -65,7 +64,7 @@ class DetailedChipView(context: Context) : RelativeLayout(context) {
     fun show() {
         startAnimation(AlphaAnimation(0f, 1f).apply { duration = 200 })
 
-        visibility = View.VISIBLE
+        visibility = VISIBLE
         requestFocus()
         isClickable = true
     }
@@ -73,7 +72,7 @@ class DetailedChipView(context: Context) : RelativeLayout(context) {
     fun hide() {
         startAnimation(AlphaAnimation(1f, 0f).apply { duration = 200 })
 
-        visibility = View.GONE
+        visibility = GONE
         clearFocus()
         isClickable = false
     }
