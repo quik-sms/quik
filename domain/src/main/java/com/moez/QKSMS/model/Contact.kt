@@ -23,6 +23,7 @@ import io.realm.RealmObject
 import io.realm.annotations.PrimaryKey
 
 open class Contact(
+    /** Android's lookup key and contact ID, as "lookupKey/contactId". The lookup key alone isn't always unique */
     @PrimaryKey var lookupKey: String = "",
     var numbers: RealmList<PhoneNumber> = RealmList(),
     var name: String = "",
