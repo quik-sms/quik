@@ -167,7 +167,7 @@ class ComposeViewModel @Inject constructor(
             ?: Observable.empty()
 
         val selectedConversation = selectedChips
-            .skipWhile { recipients -> recipients.isEmpty() }
+            .filter { recipients -> recipients.isNotEmpty() }
             .map { recipients -> recipients.map { it.address } }
             .distinctUntilChanged()
             .doOnNext { newState { copy(loading = true) } }
