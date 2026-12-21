@@ -36,9 +36,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.net.toUri
+import androidx.recyclerview.widget.RecyclerView
 import com.jakewharton.rxbinding2.view.clicks
 import com.moez.QKSMS.common.QkMediaPlayer
 import dev.octoshrimpy.quik.R
@@ -71,6 +71,7 @@ import dev.octoshrimpy.quik.databinding.MessageListItemOutBinding
 import dev.octoshrimpy.quik.util.PhoneNumberUtils
 import dev.octoshrimpy.quik.util.Preferences
 import io.reactivex.disposables.Disposable
+import io.reactivex.rxkotlin.addTo
 import io.reactivex.subjects.PublishSubject
 import io.reactivex.subjects.Subject
 import io.realm.RealmResults
@@ -209,7 +210,7 @@ class MessagesAdapter @Inject constructor(
         val simIndex: TextView
         val sim: ImageView
         val body: TextView
-        val parts: androidx.recyclerview.widget.RecyclerView
+        val parts: RecyclerView
         val reactions: View
         val reactionText: TextView
         val status: TextView
@@ -263,7 +264,7 @@ class MessagesAdapter @Inject constructor(
                 binding.resendIcon.clicks().subscribe {
                     resendClicks.onNext(message.id)
                     binding.resendIcon.visibility = View.GONE
-                }
+                }.addTo(holder.disposables)
             } else {
                 binding.resendIcon.visibility = View.GONE
             }
@@ -421,7 +422,8 @@ class MessagesAdapter @Inject constructor(
             this.theme = theme
             setData(message, previous, next, holder, audioState)
             contextMenuValue = message.id
-            clicks.subscribe(partClicks)    // part clicks gets passed back to compose view model
+            // part clicks gets passed back to compose view model
+            clicks.subscribe(partClicks)
         }
 
         showEmojiReactions(reactions, reactionText, message)
@@ -435,7 +437,6 @@ class MessagesAdapter @Inject constructor(
             val uniqueEmojis = reactions.map { it.emoji }.distinct()
             val totalCount = reactions.size
 
-            // Show unique emojis followed by total count
             val reactionText = if (totalCount == 1) {
                 uniqueEmojis.first()
             } else {
@@ -537,5 +538,10 @@ class MessagesAdapter @Inject constructor(
             return super.get(key)?.takeIf { it.isValid }
         }
 
+    }
+
+    override fun onViewRecycled(holder: QkViewHolder) {
+        super.onViewRecycled(holder)
+        holder.disposables.clear()
     }
 }

@@ -21,7 +21,10 @@ package dev.octoshrimpy.quik.common.base
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
+import io.reactivex.disposables.CompositeDisposable
 
-open class QkViewHolder(view: View) : RecyclerView.ViewHolder(view)
+open class QkViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+    val disposables = CompositeDisposable()
+}
 
 open class QkBindingViewHolder<T : ViewBinding>(val binding: T) : QkViewHolder(binding.root)
