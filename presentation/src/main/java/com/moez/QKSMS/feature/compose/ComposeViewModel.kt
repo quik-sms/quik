@@ -1146,6 +1146,8 @@ class ComposeViewModel @Inject constructor(
                         )
                     else -> {
                         if (MediaRecorderManager.uri != Uri.EMPTY) {
+                            QkMediaPlayer.reset()   // clears the listeners, so do it first
+
                             QkMediaPlayer.setOnPreparedListener {
                                 view.recordAudioPlayerConfigUI.onNext(
                                     QkMediaPlayer.PlayingState.Playing
@@ -1164,8 +1166,6 @@ class ComposeViewModel @Inject constructor(
                                     .setUsage(AudioAttributes.USAGE_MEDIA)
                                     .build()
                             )
-
-                            QkMediaPlayer.reset()
 
                             QkMediaPlayer.setDataSource(context, MediaRecorderManager.uri)
 
