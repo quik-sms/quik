@@ -38,7 +38,10 @@ import androidx.lifecycle.ViewModelProviders
 import androidx.recyclerview.widget.RecyclerView
 import com.jakewharton.rxbinding2.view.clicks
 import com.jakewharton.rxbinding2.widget.textChanges
+import com.uber.autodispose.android.lifecycle.scope
+import com.uber.autodispose.autoDisposable
 import dagger.android.AndroidInjection
+import dev.octoshrimpy.quik.common.AudioPlaybackController
 import dev.octoshrimpy.quik.R
 import dev.octoshrimpy.quik.common.base.QkThemedActivity
 import dev.octoshrimpy.quik.common.util.extensions.autoScrollToStart
@@ -56,6 +59,7 @@ class QkReplyActivity : QkThemedActivity(), QkReplyView {
     private lateinit var binding: QkreplyActivityBinding
 
     @Inject lateinit var adapter: MessagesAdapter
+    @Inject lateinit var audioController: AudioPlaybackController
     @Inject lateinit var viewModelFactory: ViewModelProvider.Factory
 
     override val menuItemIntent: Subject<Int> = PublishSubject.create()
@@ -97,6 +101,11 @@ class QkReplyActivity : QkThemedActivity(), QkReplyView {
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         viewModel.bindView(this)
+
+        // keep audio bubbles in sync with playback that lives outside this screen
+        audioController.uiUpdates()
+            .autoDisposable(scope())
+            .subscribe { adapter.renderAudio(it) }
 
         binding.toolbar.clipToOutline = true
 
@@ -173,6 +182,17 @@ class QkReplyActivity : QkThemedActivity(), QkReplyView {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         menuItemIntent.onNext(item.itemId)
         return true
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+
+        // stop any playing audio, unless this is only the screen being rebuilt (rotation etc.) and
+        // message audio is playing, in which case the new screen carries on showing it
+        val keepPlaying = isChangingConfigurations &&
+                (audioController.current.state != AudioPlaybackController.State.Idle)
+        if (!keepPlaying)
+            audioController.stop()
     }
 
     override fun getActivityThemeRes(black: Boolean) = when {

@@ -40,8 +40,8 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.net.toUri
 import com.jakewharton.rxbinding2.view.clicks
-import com.moez.QKSMS.common.QkMediaPlayer
 import dev.octoshrimpy.quik.R
+import dev.octoshrimpy.quik.common.AudioPlaybackController
 import dev.octoshrimpy.quik.common.base.QkRealmAdapter
 import dev.octoshrimpy.quik.common.base.QkViewHolder
 import dev.octoshrimpy.quik.common.util.Colors
@@ -61,6 +61,7 @@ import dev.octoshrimpy.quik.extensions.millisecondsToMinutes
 import dev.octoshrimpy.quik.extensions.truncateWithEllipses
 import dev.octoshrimpy.quik.feature.compose.BubbleUtils.canGroup
 import dev.octoshrimpy.quik.feature.compose.BubbleUtils.getBubble
+import dev.octoshrimpy.quik.feature.compose.part.AudioBinder
 import dev.octoshrimpy.quik.feature.compose.part.PartsAdapter
 import dev.octoshrimpy.quik.feature.extensions.isEmojiOnly
 import dev.octoshrimpy.quik.model.Conversation
@@ -68,9 +69,9 @@ import dev.octoshrimpy.quik.model.Message
 import dev.octoshrimpy.quik.model.Recipient
 import dev.octoshrimpy.quik.databinding.MessageListItemInBinding
 import dev.octoshrimpy.quik.databinding.MessageListItemOutBinding
+import dev.octoshrimpy.quik.databinding.MmsAudioPreviewListItemBinding
 import dev.octoshrimpy.quik.util.PhoneNumberUtils
 import dev.octoshrimpy.quik.util.Preferences
-import io.reactivex.disposables.Disposable
 import io.reactivex.subjects.PublishSubject
 import io.reactivex.subjects.Subject
 import io.realm.RealmResults
@@ -89,13 +90,6 @@ class MessagesAdapter @Inject constructor(
     private val prefs: Preferences,
     private val textViewStyler: TextViewStyler,
 ) : QkRealmAdapter<Message, QkViewHolder>() {
-    class AudioState(
-        var partId: Long = -1,
-        var state: QkMediaPlayer.PlayingState = QkMediaPlayer.PlayingState.Stopped,
-        var seekBarUpdater: Disposable? = null,
-        var viewHolder: QkViewHolder? = null
-    )
-
     companion object {
         private const val VIEW_TYPE_MESSAGE_IN = 0
         private const val VIEW_TYPE_MESSAGE_OUT = 1
@@ -134,7 +128,16 @@ class MessagesAdapter @Inject constructor(
 
     var theme: Colors.Theme = colors.theme()
 
-    private val audioState = AudioState()
+    // the audio bubbles (view -> part id) currently bound by this adapter. weak, so views that are
+    // recycled or destroyed with their screen are not kept alive. playback state itself lives in
+    // AudioPlaybackController, this is only so the bubbles can be redrawn when it changes
+    private val audioBubbles = WeakHashMap<View, Long>()
+
+    /** Redraws every audio bubble this adapter has bound to match the given playback state */
+    fun renderAudio(playback: AudioPlaybackController.Playback) {
+        for ((view, partId) in audioBubbles)
+            AudioBinder.render(MmsAudioPreviewListItemBinding.bind(view), partId, playback)
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): QkViewHolder {
         // Use the parent's context to inflate the layout, otherwise link clicks will crash the app
@@ -419,7 +422,7 @@ class MessagesAdapter @Inject constructor(
         // Bind the parts
         parts.adapter = partsAdapterProvider.get().apply {
             this.theme = theme
-            setData(message, previous, next, holder, audioState)
+            setData(message, previous, next, holder, audioBubbles)
             contextMenuValue = message.id
             clicks.subscribe(partClicks)    // part clicks gets passed back to compose view model
         }

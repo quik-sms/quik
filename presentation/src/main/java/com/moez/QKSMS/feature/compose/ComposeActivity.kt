@@ -63,6 +63,7 @@ import com.uber.autodispose.android.lifecycle.scope
 import com.uber.autodispose.autoDisposable
 import dagger.android.AndroidInjection
 import dev.octoshrimpy.quik.R
+import dev.octoshrimpy.quik.common.AudioPlaybackController
 import dev.octoshrimpy.quik.common.ExternalNavigator
 import dev.octoshrimpy.quik.common.base.QkThemedActivity
 import dev.octoshrimpy.quik.common.util.DateFormatter
@@ -102,6 +103,7 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
     @Inject lateinit var chipsAdapter: ChipsAdapter
     @Inject lateinit var dateFormatter: DateFormatter
     @Inject lateinit var messageAdapter: MessagesAdapter
+    @Inject lateinit var audioController: AudioPlaybackController
     @Inject lateinit var externalNavigator : ExternalNavigator
     @Inject lateinit var viewModelFactory: ViewModelProvider.Factory
 
@@ -221,6 +223,11 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
         setContentView(binding.root)
         showBackButton(true)
         viewModel.bindView(this)
+
+        // keep audio bubbles in sync with playback that lives outside this screen
+        audioController.uiUpdates()
+            .autoDisposable(scope())
+            .subscribe { messageAdapter.renderAudio(it) }
 
         binding.contentView.layoutTransition = LayoutTransition().apply {
             disableTransitionType(LayoutTransition.CHANGING)
@@ -429,8 +436,12 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
     override fun onDestroy() {
         super.onDestroy()
 
-        // stop any playing audio
-        QkMediaPlayer.reset()
+        // stop any playing audio, unless this is only the screen being rebuilt (rotation etc.) and
+        // message audio is playing, in which case the new screen carries on showing it
+        val keepPlaying = isChangingConfigurations &&
+                (audioController.current.state != AudioPlaybackController.State.Idle)
+        if (!keepPlaying)
+            audioController.stop()
 
         seekBarUpdater?.dispose()
     }
