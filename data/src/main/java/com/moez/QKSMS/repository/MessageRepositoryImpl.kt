@@ -62,6 +62,7 @@ import dev.octoshrimpy.quik.receiver.SendDelayedMessageReceiver.Companion.MESSAG
 import dev.octoshrimpy.quik.util.ImageUtils
 import dev.octoshrimpy.quik.util.PhoneNumberUtils
 import dev.octoshrimpy.quik.util.Preferences
+import dev.octoshrimpy.quik.util.deleteMessage
 import dev.octoshrimpy.quik.util.sha256
 import dev.octoshrimpy.quik.util.tryOrNull
 import io.reactivex.Flowable
@@ -991,7 +992,7 @@ open class MessageRepositoryImpl @Inject constructor(
                     messages.mapNotNull { message ->
                         val uri = message.getUri()
                         if (uri != Uri.EMPTY)
-                            context.contentResolver.delete(uri, null, null)
+                            context.contentResolver.deleteMessage(uri)
                     }
 
                     realm.executeTransaction { messages.deleteAllFromRealm() }
@@ -1024,7 +1025,7 @@ open class MessageRepositoryImpl @Inject constructor(
             realm.executeTransaction { messages.deleteAllFromRealm() }
 
             uris.forEach {
-                uri -> context.contentResolver.delete(uri, null, null)
+                uri -> context.contentResolver.deleteMessage(uri)
             }
         }
 
