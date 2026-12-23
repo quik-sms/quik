@@ -23,10 +23,13 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.children
+import androidx.recyclerview.widget.RecyclerView
 import dev.octoshrimpy.quik.R
 import dev.octoshrimpy.quik.util.Preferences
 import io.reactivex.subjects.BehaviorSubject
@@ -51,6 +54,22 @@ abstract class QkActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         disableScreenshots(prefs.disableScreenshots.get())
+    }
+
+    override fun onDestroy() {
+        // A list's adapter only stops listening to its data when it's detached from the list, and
+        // destroying the activity doesn't detach it. Data that outlives the activity (eg. Realm
+        // results kept by a view model through a rotation) would keep its listener, and through
+        // it this activity, in memory
+        window?.decorView?.let(::detachAdapters)
+        super.onDestroy()
+    }
+
+    private fun detachAdapters(view: View) {
+        when (view) {
+            is RecyclerView -> view.adapter = null
+            is ViewGroup -> view.children.forEach(::detachAdapters)
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
