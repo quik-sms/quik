@@ -33,6 +33,7 @@ import android.provider.Telephony
 import android.provider.Telephony.Mms
 import android.provider.Telephony.Sms
 import android.telephony.SmsManager
+import android.telephony.TelephonyManager
 import android.webkit.MimeTypeMap
 import androidx.core.content.contentValuesOf
 import com.google.android.mms.ContentType
@@ -73,6 +74,7 @@ import io.realm.RealmList
 import io.realm.RealmResults
 import io.realm.Sort
 import timber.log.Timber
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -595,9 +597,13 @@ open class MessageRepositoryImpl @Inject constructor(
 
         // 3 stage sending process - stage 1, create records in os provider
         val group = (sendAsGroup && (toAddresses.size > 1))
+        val simRegion = getSimRegion(subId)
         val messageUri = QkTransaction.createMessage(
             context, subId, body, prefs.signature.get(),
-            toAddresses.map(phoneNumberUtils::normalizeNumber).toTypedArray(),
+            toAddresses
+                .map(phoneNumberUtils::normalizeNumber)
+                .map { address -> phoneNumberUtils.restoreInternationalPrefix(address, simRegion) }
+                .toTypedArray(),
             parts, group, prefs.longAsMms.get(), prefs.unicode.get()
         )
 
@@ -637,6 +643,15 @@ open class MessageRepositoryImpl @Inject constructor(
 
         // send now (message will be exploded, as required, and all sent)
         return sendMessage(message)
+    }
+
+    private fun getSimRegion(subId: Int): String {
+        val telephonyManager = context.getSystemService(TelephonyManager::class.java)
+        val simTelephonyManager =
+            if (subId != -1 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+                telephonyManager.createForSubscriptionId(subId)
+            else telephonyManager
+        return simTelephonyManager.simCountryIso.uppercase(Locale.ROOT)
     }
 
     override fun sendMessage(message: Message): Collection<Message> {
