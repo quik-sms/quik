@@ -482,4 +482,6 @@
     <string name="deduplicating_messages_failed">Falha ao deduplicar. Por favor, tente novamente.</string>
     <string name="about_developer">Uma equipa de pessoas maravilhosas de todo o mundo!</string>
     <string name="notification_foreground_worker_channel_name">Serviço de notificação de receção de mensagens</string>
+    <string name="main_permission_dismiss">Rejeitar</string>
+    <string name="message_status_sim">SIM %1$d</string>
 </resources>
