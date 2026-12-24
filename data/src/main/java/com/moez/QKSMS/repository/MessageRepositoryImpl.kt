@@ -131,7 +131,11 @@ open class MessageRepositoryImpl @Inject constructor(
 
     override fun getUnmanagedMessage(messageId: Long) =
         Realm.getDefaultInstance().use { realm ->
-            getMessage(messageId)?.let(realm::copyFromRealm)
+            realm.refresh()
+            realm.where(Message::class.java)
+                .equalTo("id", messageId)
+                .findFirst()
+                ?.let(realm::copyFromRealm)
         }
 
     override fun getMessages(messageIds: Collection<Long>): RealmResults<Message> =
@@ -517,11 +521,9 @@ open class MessageRepositoryImpl @Inject constructor(
 
                     // Get the image dimensions
                     val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    BitmapFactory.decodeStream(
-                        context.contentResolver.openInputStream(uri),
-                        null,
-                        options
-                    )
+                    context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                        BitmapFactory.decodeStream(inputStream, null, options)
+                    }
                     val width = options.outWidth
                     val height = options.outHeight
                     val aspectRatio = width.toFloat() / height.toFloat()

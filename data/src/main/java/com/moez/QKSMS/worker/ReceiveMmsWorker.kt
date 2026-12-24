@@ -44,6 +44,7 @@ import com.klinker.android.send_message.MmsSentReceiver
 import com.klinker.android.send_message.SmsManagerFactory
 import com.klinker.android.send_message.Utils
 import dev.octoshrimpy.quik.blocking.BlockingClient
+import dev.octoshrimpy.quik.extensions.closeThreadRealms
 import dev.octoshrimpy.quik.interactor.UpdateBadge
 import dev.octoshrimpy.quik.manager.ActiveConversationManager
 import dev.octoshrimpy.quik.manager.NotificationManager
@@ -89,7 +90,15 @@ class ReceiveMmsWorker(appContext: Context, workerParams: WorkerParameters)
     @Inject lateinit var filterRepo: MessageContentFilterRepository
     @Inject lateinit var contactsRepo: ContactRepository
 
-    override fun doWork(): Result {
+    override fun doWork(): Result =
+        try {
+            receive()
+        } finally {
+            // the repositories leave Realms open on this pool thread. nothing here uses them after
+            closeThreadRealms()
+        }
+
+    private fun receive(): Result {
         Timber.v("started")
 
         val subscriptionId = inputData.getInt(INPUT_DATA_SUBSCRIPTION_ID, -1)

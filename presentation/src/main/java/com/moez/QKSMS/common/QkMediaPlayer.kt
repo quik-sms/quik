@@ -29,7 +29,10 @@ object QkMediaPlayer : MediaPlayer() {
     override fun reset() {
         if (playingState != PlayingState.Stopped)
             stop()
-        onCompletionListener = null
+        // this player lives as long as the app, so don't keep the listeners. they lead to the
+        // screen that was playing. Set them after calling this, not before
+        setOnPreparedListener(null)
+        setOnCompletionListener(null)
         super.reset()
     }
 

@@ -234,35 +234,39 @@ class ConversationRepositoryImpl @Inject constructor(
 
     override fun getUnseenIds(archived: Boolean) =
         ArrayList<Long>().apply {
-            Realm.getDefaultInstance()
-                .where(Conversation::class.java)
-                .notEqualTo("id", 0L)
-                .equalTo("archived", archived)
-                .equalTo("blocked", false)
-                .equalTo("lastMessage.seen", false)
-                .sort(
-                    arrayOf("lastMessage.date"),
-                    arrayOf(Sort.DESCENDING)
-                )
-                .findAllAsync()
-                .forEach { conversation -> add(conversation.id) }
+            Realm.getDefaultInstance().use { realm ->
+                realm
+                    .where(Conversation::class.java)
+                    .notEqualTo("id", 0L)
+                    .equalTo("archived", archived)
+                    .equalTo("blocked", false)
+                    .equalTo("lastMessage.seen", false)
+                    .sort(
+                        arrayOf("lastMessage.date"),
+                        arrayOf(Sort.DESCENDING)
+                    )
+                    .findAllAsync()
+                    .forEach { conversation -> add(conversation.id) }
+            }
         }
 
 
     override fun getUnreadIds(archived: Boolean) =
         ArrayList<Long>().apply {
-            Realm.getDefaultInstance()
-                .where(Conversation::class.java)
-                .notEqualTo("id", 0L)
-                .equalTo("archived", archived)
-                .equalTo("blocked", false)
-                .equalTo("lastMessage.read", false)
-                .sort(
-                    arrayOf("lastMessage.date"),
-                    arrayOf(Sort.DESCENDING)
-                )
-                .findAllAsync()
-                .forEach { conversation -> add(conversation.id) }
+            Realm.getDefaultInstance().use { realm ->
+                realm
+                    .where(Conversation::class.java)
+                    .notEqualTo("id", 0L)
+                    .equalTo("archived", archived)
+                    .equalTo("blocked", false)
+                    .equalTo("lastMessage.read", false)
+                    .sort(
+                        arrayOf("lastMessage.date"),
+                        arrayOf(Sort.DESCENDING)
+                    )
+                    .findAllAsync()
+                    .forEach { conversation -> add(conversation.id) }
+            }
         }
 
     override fun getConversationAndLastSenderContactName(threadId: Long): Pair<Conversation?, String?>? =
