@@ -725,10 +725,13 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
     }
 
     override fun scrollToMessage(id: Long) {
-        messageAdapter.data?.second
-            ?.indexOfLast { message -> message.id == id }
-            ?.takeIf { position -> position != -1 }
-            ?.let(binding.messageList::scrollToPosition)
+        // Use post here so that it will run on latest view updates
+        binding.messageList.post {
+            messageAdapter.data?.second
+                ?.indexOfLast { message -> message.id == id }
+                ?.takeIf { position -> position != -1 }
+                ?.let(binding.messageList::scrollToPosition)
+        }
     }
 
 
