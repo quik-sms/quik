@@ -21,7 +21,6 @@ package dev.octoshrimpy.quik.feature.compose
 import android.net.Uri
 import android.view.MenuItem
 import android.view.View
-import androidx.annotation.StringRes
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import com.moez.QKSMS.common.QkMediaPlayer
 import dev.octoshrimpy.quik.common.base.QkView
