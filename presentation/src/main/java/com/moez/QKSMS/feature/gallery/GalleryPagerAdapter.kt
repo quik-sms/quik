@@ -41,7 +41,6 @@ import dev.octoshrimpy.quik.model.MmsPart
 import dev.octoshrimpy.quik.util.GlideApp
 import io.reactivex.subjects.PublishSubject
 import io.reactivex.subjects.Subject
-import java.util.*
 import javax.inject.Inject
 
 class GalleryPagerAdapter @Inject constructor(private val context: Context) : QkRealmAdapter<MmsPart, QkViewHolder>() {
@@ -55,7 +54,9 @@ class GalleryPagerAdapter @Inject constructor(private val context: Context) : Qk
     val clicks: Subject<View> = PublishSubject.create()
 
     private val contentResolver = context.contentResolver
-    private val exoPlayers = Collections.newSetFromMap(WeakHashMap<ExoPlayer?, Boolean>())
+
+    // one for each video page view. the pager only makes a few of those, however many videos there are
+    private val exoPlayers = mutableListOf<ExoPlayer>()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): QkViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -82,7 +83,15 @@ class GalleryPagerAdapter @Inject constructor(private val context: Context) : Qk
                 binding.root
             }
 
-            VIEW_TYPE_VIDEO -> inflater.inflate(R.layout.gallery_video_page, parent, false)
+            VIEW_TYPE_VIDEO -> {
+                val binding = GalleryVideoPageBinding.inflate(inflater, parent, false)
+                val videoTrackSelectionFactory = AdaptiveTrackSelection.Factory(null)
+                val trackSelector = DefaultTrackSelector(videoTrackSelectionFactory)
+                val exoPlayer = ExoPlayerFactory.newSimpleInstance(context, trackSelector)
+                binding.video.player = exoPlayer
+                exoPlayers += exoPlayer
+                binding.root
+            }
 
             else -> inflater.inflate(R.layout.gallery_invalid_page, parent, false)
 
@@ -110,15 +119,21 @@ class GalleryPagerAdapter @Inject constructor(private val context: Context) : Qk
 
             VIEW_TYPE_VIDEO -> {
                 val binding = GalleryVideoPageBinding.bind(holder.itemView)
-                val videoTrackSelectionFactory = AdaptiveTrackSelection.Factory(null)
-                val trackSelector = DefaultTrackSelector(videoTrackSelectionFactory)
-                val exoPlayer = ExoPlayerFactory.newSimpleInstance(context, trackSelector)
-                binding.video.player = exoPlayer
-                exoPlayers.add(exoPlayer)
-
                 val dataSourceFactory = DefaultDataSourceFactory(context, Util.getUserAgent(context, "QUIK"))
                 val videoSource = ExtractorMediaSource.Factory(dataSourceFactory).createMediaSource(part.getUri())
-                exoPlayer?.prepare(videoSource)
+                (binding.video.player as ExoPlayer).prepare(videoSource)
+            }
+        }
+    }
+
+    override fun onViewRecycled(holder: QkViewHolder) {
+        super.onViewRecycled(holder)
+
+        if (holder.itemViewType == VIEW_TYPE_VIDEO) {
+            // unload the video, and don't start the next one by itself if this one was playing
+            GalleryVideoPageBinding.bind(holder.itemView).video.player?.run {
+                playWhenReady = false
+                stop(true)
             }
         }
     }
@@ -133,7 +148,8 @@ class GalleryPagerAdapter @Inject constructor(private val context: Context) : Qk
     }
 
     fun destroy() {
-        exoPlayers.forEach { exoPlayer -> exoPlayer?.release() }
+        exoPlayers.forEach { exoPlayer -> exoPlayer.release() }
+        exoPlayers.clear()
     }
 
 }

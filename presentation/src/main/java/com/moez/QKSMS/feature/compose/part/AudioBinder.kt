@@ -164,6 +164,9 @@ class AudioBinder @Inject constructor(colors: Colors, private val context: Conte
                                     uiToStopped(stoppedBinding)
                                 }
 
+                                // stop progress bar update timer
+                                seekBarUpdater?.dispose()
+
                                 state = QkMediaPlayer.PlayingState.Stopped
                                 partId = -1
                                 viewHolder = null

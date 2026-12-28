@@ -91,7 +91,8 @@ class SyncRepositoryImpl @Inject constructor(
         val handlerThread = HandlerThread("RealmSyncThread")
         handlerThread.start()
         Handler(handlerThread.looper).post {
-            Realm.getDefaultInstance().executeTransactionAsync(
+            val threadRealm = Realm.getDefaultInstance()
+            threadRealm.executeTransactionAsync(
                 { realm ->
                 // Prepare existing conversation data
                 val persistedData = realm.copyFromRealm(
@@ -263,11 +264,13 @@ class SyncRepositoryImpl @Inject constructor(
 
                 realm.insert(SyncLog())
             }, {
+                threadRealm.close()
                 handlerThread.quitSafely()
                 oldBlockedSenders.delete()
                 syncProgress.onNext(SyncRepository.SyncProgress.Idle)
             },
                 { error ->
+                    threadRealm.close()
                     handlerThread.quitSafely()
                     Timber.e(error, "syncMessages Failed")
                     syncProgress.onNext(SyncRepository.SyncProgress.Idle)

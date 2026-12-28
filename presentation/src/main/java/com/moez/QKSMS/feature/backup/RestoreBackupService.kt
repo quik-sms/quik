@@ -31,6 +31,8 @@ import dev.octoshrimpy.quik.common.util.extensions.getLabel
 import dev.octoshrimpy.quik.manager.NotificationManager
 import dev.octoshrimpy.quik.repository.BackupRepository
 import io.reactivex.Observable
+import io.reactivex.disposables.CompositeDisposable
+import io.reactivex.rxkotlin.plusAssign
 import io.reactivex.schedulers.Schedulers
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
@@ -58,9 +60,17 @@ class RestoreBackupService : Service() {
     @Inject lateinit var backupRepo: BackupRepository
     @Inject lateinit var notificationManager: NotificationManager
 
+    // the repository outlives this service, so stop listening to it when the service is destroyed
+    private val progressDisposables = CompositeDisposable()
+
     private val notification by lazy { notificationManager.getNotificationForBackup() }
 
     override fun onCreate() = AndroidInjection.inject(this)
+
+    override fun onDestroy() {
+        progressDisposables.dispose()
+        super.onDestroy()
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -80,7 +90,7 @@ class RestoreBackupService : Service() {
 
         startForeground(NOTIFICATION_ID, notification.build())
 
-        backupRepo.getRestoreProgress()
+        progressDisposables += backupRepo.getRestoreProgress()
             .sample(200, TimeUnit.MILLISECONDS, true)
             .subscribeOn(Schedulers.io())
             .subscribe { progress ->

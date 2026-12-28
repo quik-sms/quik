@@ -24,6 +24,7 @@ import dev.octoshrimpy.quik.common.util.extensions.setVisible
 import io.reactivex.subjects.BehaviorSubject
 import io.reactivex.subjects.Subject
 import io.realm.OrderedRealmCollection
+import io.realm.RealmChangeListener
 import io.realm.RealmList
 import io.realm.RealmModel
 import io.realm.RealmRecyclerViewAdapter
@@ -44,7 +45,13 @@ abstract class QkRealmAdapter<T : RealmModel, VH : QkViewHolder> : RealmRecycler
             value?.setVisible(data?.isLoaded == true && data?.isEmpty() == true)
         }
 
-    private val emptyListener: (OrderedRealmCollection<T>) -> Unit = { data ->
+    // Listener objects, not a Kotlin lambda: a lambda passed as a listener is wrapped in a new
+    // object on every call, so removing it never matched the one added, and the data kept the
+    // adapter (and its views and activity) for as long as the data lived
+    private val resultsListener = RealmChangeListener<RealmResults<T>> { data -> updateEmptyView(data) }
+    private val listListener = RealmChangeListener<RealmList<T>> { data -> updateEmptyView(data) }
+
+    private fun updateEmptyView(data: OrderedRealmCollection<T>) {
         emptyView?.setVisible(data.isLoaded && data.isEmpty())
     }
 
@@ -123,7 +130,7 @@ abstract class QkRealmAdapter<T : RealmModel, VH : QkViewHolder> : RealmRecycler
         removeListener(getData())
         addListener(data)
 
-        data?.run(emptyListener)
+        data?.let(::updateEmptyView)
 
         super.updateData(data)
     }
@@ -140,15 +147,15 @@ abstract class QkRealmAdapter<T : RealmModel, VH : QkViewHolder> : RealmRecycler
 
     private fun addListener(data: OrderedRealmCollection<T>?) {
         when (data) {
-            is RealmResults<T> -> data.addChangeListener(emptyListener)
-            is RealmList<T> -> data.addChangeListener(emptyListener)
+            is RealmResults<T> -> data.addChangeListener(resultsListener)
+            is RealmList<T> -> data.addChangeListener(listListener)
         }
     }
 
     private fun removeListener(data: OrderedRealmCollection<T>?) {
         when (data) {
-            is RealmResults<T> -> data.removeChangeListener(emptyListener)
-            is RealmList<T> -> data.removeChangeListener(emptyListener)
+            is RealmResults<T> -> data.removeChangeListener(resultsListener)
+            is RealmList<T> -> data.removeChangeListener(listListener)
         }
     }
 

@@ -38,21 +38,23 @@ class ActiveSubscriptionObservable(
 
     internal class Listener(
         private val subscriptionManager: SubscriptionManagerCompat,
-        private val observer: Observer<in List<SubscriptionInfoCompat>>
+        observer: Observer<in List<SubscriptionInfoCompat>>
     ) : Disposable, SubscriptionManagerCompat.OnSubscriptionsChangedListener() {
 
-        private var disposed: Boolean = false
+        // Dropped on dispose: the system keeps the registered listener until its own process
+        // collects garbage, long after it's removed, and the observer leads to whoever subscribed
+        // (eg. a closed conversation's ComposeViewModel, with all of its messages)
+        @Volatile
+        private var observer: Observer<in List<SubscriptionInfoCompat>>? = observer
 
         override fun onSubscriptionsChanged() {
-            if (!isDisposed) {
-                observer.onNext(subscriptionManager.activeSubscriptionInfoList)
-            }
+            observer?.onNext(subscriptionManager.activeSubscriptionInfoList)
         }
 
-        override fun isDisposed(): Boolean = disposed
+        override fun isDisposed(): Boolean = observer == null
 
         override fun dispose() {
-            disposed = true
+            observer = null
             subscriptionManager.removeOnSubscriptionsChangedListener(this)
         }
 

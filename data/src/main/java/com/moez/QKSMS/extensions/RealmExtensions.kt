@@ -24,6 +24,33 @@ import io.realm.RealmModel
 import io.realm.RealmObject
 import io.realm.RealmQuery
 import io.realm.RealmResults
+import timber.log.Timber
+
+/**
+ * Closes every reference this thread still holds to the default Realm.
+ *
+ * Realm keeps one instance per thread and counts references to it. Much of the data layer opens
+ * one and returns managed objects without closing it, so on a pool thread (eg. a worker's) the
+ * count never gets back to 0. A thread without a looper never refreshes its instance either, so
+ * each such thread holds an old version of the database, and its native memory, for as long as
+ * the process lives.
+ *
+ * Call this only when the work on this thread is done and nothing still uses a managed object or
+ * Realm from it
+ */
+fun closeThreadRealms() {
+    val realm = Realm.getDefaultConfiguration()?.let { Realm.getDefaultInstance() } ?: return
+    var references = 0
+    while (!realm.isClosed) {
+        realm.close()
+        references++
+    }
+
+    // one of them is ours, from just above
+    if (references > 1) {
+        Timber.v("closed ${references - 1} Realm references left open on ${Thread.currentThread().name}")
+    }
+}
 
 fun RealmModel.insertOrUpdate() {
     val realm = Realm.getDefaultInstance()

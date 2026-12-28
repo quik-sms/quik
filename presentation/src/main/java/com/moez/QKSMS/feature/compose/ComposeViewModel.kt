@@ -144,6 +144,13 @@ class ComposeViewModel @Inject constructor(
 
     private var bluetoothMicManager: BluetoothMicManager? = null
 
+    // the view that shows the recording, or null when there is none. The mic manager can outlive a
+    // view (ie on rotation), so its callbacks must use this and not hold on to a view themselves
+    private var recordingView: ComposeView? = null
+
+    // the last file this view model recorded to
+    private var recordingUri: Uri = Uri.EMPTY
+
     init {
         // set shared subscription into state if set
         subscriptionManager.activeSubscriptionInfoList.firstOrNull {
@@ -1011,7 +1018,9 @@ class ComposeViewModel @Inject constructor(
             }
 
         // starting or stopping the recording of audio
+        recordingView = view
         view.recordAudioStartStopRecording
+            .doOnDispose { if (recordingView === view) recordingView = null }
             .autoDisposable(view.scope())
             .subscribe { start ->
                 // if start recording
@@ -1033,19 +1042,20 @@ class ComposeViewModel @Inject constructor(
                                 }
                                 override fun onDeviceFound(device: AudioDeviceInfo?) {
                                     // show bluetooth placeholder until bluetooth connected
-                                    view.recordAudioMsgRecordVisible.onNext(false)
+                                    recordingView?.recordAudioMsgRecordVisible?.onNext(false)
                                 }
                                 override fun onConnecting(device: AudioDeviceInfo?) { /* nothing */ }
                                 override fun onConnected(device: AudioDeviceInfo?) {
                                     // show record button and chronometer, hide bluetooth placeholder
-                                    view.recordAudioMsgRecordVisible.onNext(true)
-                                    view.recordAudioChronometer.onNext(true)  // start chronometer
+                                    recordingView?.recordAudioMsgRecordVisible?.onNext(true)
+                                    recordingView?.recordAudioChronometer?.onNext(true)  // start chronometer
                                     MediaRecorderManager.startRecording(context, device)
+                                    recordingUri = MediaRecorderManager.uri
                                 }
                                 override fun onDisconnected(device: AudioDeviceInfo?) {
                                     // if bluetooth disconnects, stop recording
                                     if (device != null) {
-                                        view.recordAudioRecord.onNext(
+                                        recordingView?.recordAudioRecord?.onNext(
                                             MicInputCloudView.ViewState.PAUSED_STATE
                                         )
                                     }
@@ -1136,6 +1146,8 @@ class ComposeViewModel @Inject constructor(
                         )
                     else -> {
                         if (MediaRecorderManager.uri != Uri.EMPTY) {
+                            QkMediaPlayer.reset()   // clears the listeners, so do it first
+
                             QkMediaPlayer.setOnPreparedListener {
                                 view.recordAudioPlayerConfigUI.onNext(
                                     QkMediaPlayer.PlayingState.Playing
@@ -1154,8 +1166,6 @@ class ComposeViewModel @Inject constructor(
                                     .setUsage(AudioAttributes.USAGE_MEDIA)
                                     .build()
                             )
-
-                            QkMediaPlayer.reset()
 
                             QkMediaPlayer.setDataSource(context, MediaRecorderManager.uri)
 
@@ -1294,6 +1304,18 @@ class ComposeViewModel @Inject constructor(
             }
             .autoDisposable(view.scope())
             .subscribe()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+
+        // the screen is gone for good, so don't leave the microphone recording
+        bluetoothMicManager?.close()
+        bluetoothMicManager = null
+
+        // the recorder is shared, so leave it alone if another conversation has since used it
+        if (recordingUri != Uri.EMPTY && recordingUri == MediaRecorderManager.uri)
+            FileUtils.deleteFile(MediaRecorderManager.stopRecording())
     }
 
 }

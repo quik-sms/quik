@@ -51,14 +51,18 @@ fun Uri.loadBestIconIntoImageView(context: Context, imageView: ImageView)
     // if audio mime type, try and use embedded image (ie. id3 cover art) if one exists
     if (isAudio(context)) {
         MediaMetadataRetriever().apply {
-            setDataSource(context, this@loadBestIconIntoImageView)
-            val embeddedPicture = embeddedPicture
-            if (embeddedPicture != null) {
-                Glide
-                    .with(context)
-                    .load(embeddedPicture)
-                    .into(imageView)
-                return retVal
+            try {
+                setDataSource(context, this@loadBestIconIntoImageView)
+                val embeddedPicture = embeddedPicture
+                if (embeddedPicture != null) {
+                    Glide
+                        .with(context)
+                        .load(embeddedPicture)
+                        .into(imageView)
+                    return retVal
+                }
+            } finally {
+                release()
             }
         }
 

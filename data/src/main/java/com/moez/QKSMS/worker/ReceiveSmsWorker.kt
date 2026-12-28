@@ -23,6 +23,7 @@ import androidx.work.ForegroundInfo
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import dev.octoshrimpy.quik.blocking.BlockingClient
+import dev.octoshrimpy.quik.extensions.closeThreadRealms
 import dev.octoshrimpy.quik.interactor.UpdateBadge
 import dev.octoshrimpy.quik.manager.NotificationManager
 import dev.octoshrimpy.quik.manager.ShortcutManager
@@ -50,7 +51,15 @@ class ReceiveSmsWorker(appContext: Context, workerParams: WorkerParameters)
     @Inject lateinit var filterRepo: MessageContentFilterRepository
     @Inject lateinit var contactsRepo: ContactRepository
 
-    override fun doWork(): Result {
+    override fun doWork(): Result =
+        try {
+            receive()
+        } finally {
+            // the repositories leave Realms open on this pool thread. nothing here uses them after
+            closeThreadRealms()
+        }
+
+    private fun receive(): Result {
         Timber.v("started")
 
         val messageId = inputData.getLong(INPUT_DATA_KEY_MESSAGE_ID, -1)
