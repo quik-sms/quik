@@ -429,8 +429,9 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
     override fun onDestroy() {
         super.onDestroy()
 
-        // stop any playing audio
+        // stop any playing audio and close any ongoing recordings
         QkMediaPlayer.reset()
+        viewModel.recordAudioCloseRecording()
 
         seekBarUpdater?.dispose()
     }
