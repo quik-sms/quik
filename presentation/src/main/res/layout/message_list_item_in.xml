@@ -162,6 +162,24 @@
 
                 </LinearLayout>
 
+                <dev.octoshrimpy.quik.common.widget.QkTextView
+                    android:id="@+id/copyCode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/reactions"
+                    android:layout_alignParentStart="true"
+                    android:layout_marginTop="2dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:drawablePadding="6dp"
+                    android:gravity="center_vertical"
+                    android:padding="6dp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:textSize="secondary"
+                    tools:drawableStart="@drawable/ic_content_copy_black_24dp"
+                    tools:text="Copy 123456"
+                    tools:visibility="visible" />
+
             </RelativeLayout>
 
         </LinearLayout>

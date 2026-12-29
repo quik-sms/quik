@@ -66,6 +66,11 @@ import dev.octoshrimpy.quik.feature.extensions.isEmojiOnly
 import dev.octoshrimpy.quik.model.Conversation
 import dev.octoshrimpy.quik.model.Message
 import dev.octoshrimpy.quik.model.Recipient
+import android.content.res.ColorStateList
+import android.widget.Toast
+import androidx.core.widget.TextViewCompat
+import dev.octoshrimpy.quik.common.util.ClipboardUtils
+import dev.octoshrimpy.quik.common.util.OtpUtils
 import dev.octoshrimpy.quik.databinding.MessageListItemInBinding
 import dev.octoshrimpy.quik.databinding.MessageListItemOutBinding
 import dev.octoshrimpy.quik.util.PhoneNumberUtils
@@ -291,6 +296,28 @@ class MessagesAdapter @Inject constructor(
             binding.avatar.apply {
                 setRecipient(contactCache[message.address])
                 setVisible(!canGroup(message, next), View.INVISIBLE)
+            }
+
+            // OTP copy-code chip (Google Messages style), below an incoming code
+            OtpUtils.extract(message.getText(false)).let { code ->
+                if (code != null) {
+                    binding.copyCode.text = context.getString(R.string.message_copy_code, code)
+                    binding.copyCode.setTextColor(theme.theme)
+                    binding.copyCode.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                        R.drawable.ic_content_copy_black_24dp, 0, 0, 0)
+                    TextViewCompat.setCompoundDrawableTintList(
+                        binding.copyCode, ColorStateList.valueOf(theme.theme))
+                    binding.copyCode.setVisible(true)
+                    binding.copyCode.setOnClickListener {
+                        ClipboardUtils.copy(context, code)
+                        Toast.makeText(context,
+                            context.getString(R.string.notification_code_copied, code),
+                            Toast.LENGTH_SHORT).show()
+                    }
+                } else {
+                    binding.copyCode.setVisible(false)
+                    binding.copyCode.setOnClickListener(null)
+                }
             }
 
             body.apply {

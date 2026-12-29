@@ -570,4 +570,5 @@
     <string name="messages_text_share_file_error">Oops! Something went wrong while sharing</string>
     <string name="notification_copy_code">Copy code %1$s</string>
     <string name="notification_code_copied">Copied %1$s</string>
+    <string name="message_copy_code">Copy %1$s</string>
 </resources>
