@@ -29,7 +29,6 @@ import dev.octoshrimpy.quik.databinding.MessageListItemOutBinding
 import dev.octoshrimpy.quik.extensions.isSmil
 import dev.octoshrimpy.quik.extensions.isText
 import dev.octoshrimpy.quik.feature.compose.BubbleUtils.canGroup
-import dev.octoshrimpy.quik.feature.compose.MessagesAdapter
 import dev.octoshrimpy.quik.model.Message
 import dev.octoshrimpy.quik.model.MmsPart
 import io.reactivex.Observable
@@ -58,14 +57,14 @@ class PartsAdapter @Inject constructor(
     private var previous: Message? = null
     private var next: Message? = null
     private var bodyVisible: Boolean = true
-    private var audioState: MessagesAdapter.AudioState? = null
+    private var audioBubbles: MutableMap<View, Long>? = null
 
     fun setData(
         message: Message,
         previous: Message?,
         next: Message?,
         holder: QkViewHolder,
-        audioState: MessagesAdapter.AudioState?
+        audioBubbles: MutableMap<View, Long>?
     ) {
         this.message = message
         this.previous = previous
@@ -77,7 +76,7 @@ class PartsAdapter @Inject constructor(
             MessageListItemInBinding.bind(holder.itemView).body.visibility == View.VISIBLE
         }
         this.data = message.parts.filter { !it.isSmil() && !it.isText() }
-        this.audioState = audioState
+        this.audioBubbles = audioBubbles
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int)
@@ -99,9 +98,9 @@ class PartsAdapter @Inject constructor(
         if (binder == null)
             return
 
-        // if audioState is set and binder is audio type, set it's audioState ref
-        if ((audioState != null) && (binder is AudioBinder))
-            binder.audioState = audioState!!
+        // let audio bubbles register with the screen's adapter so they are redrawn on playback changes
+        if (binder is AudioBinder)
+            binder.audioBubbles = audioBubbles
 
         binder.bindPart(holder, part, message, canGroupWithPrevious, canGroupWithNext)
     }
