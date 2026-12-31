@@ -365,7 +365,7 @@
     <string name="message_content_filters_title">Message content filters</string>
     <string name="message_content_filters_empty">Your message content filters will appear here</string>
     <string name="message_content_filters_add_cd">Create a new filter</string>
-    <string name="message_content_filters_dialog_title">Drop messages matching</string>
+    <string name="message_content_filters_dialog_title">Filter messages matching</string>
     <string name="message_content_filters_dialog_hint">Word, phrase or regular expression</string>
     <string name="message_content_filters_dialog_case_switch">Case sensitive</string>
     <string name="message_content_filters_dialog_regex_switch">Regular expression</string>
@@ -381,6 +381,17 @@
 
     <string name="blocked_messages_title">Blocked messages</string>
     <string name="blocked_messages_empty">Your blocked messages will appear here</string>
+
+    <string name="blocking_drop_filtered_title">Drop filtered messages</string>
+    <string name="blocking_drop_filtered_summary">Delete messages matching content filters instead of keeping them in Filtered messages</string>
+
+    <string name="filtered_messages_title">Filtered messages</string>
+    <string name="filtered_messages_empty">Messages matching your content filters will appear here</string>
+    <string name="filtered_messages_mms">MMS</string>
+    <string name="filtered_messages_restore">Restore</string>
+    <string name="filtered_messages_delete">Delete</string>
+    <string name="filtered_messages_delete_all">Delete all</string>
+    <string name="filtered_messages_delete_all_message">Delete all filtered messages? This can\'t be undone.</string>
 
     <string name="blocking_block_title">Block</string>
     <string name="blocking_unblock_title">Unblock</string>

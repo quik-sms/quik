@@ -62,20 +62,25 @@ class MessageContentFilterRepositoryImpl @Inject constructor() : MessageContentF
             .findFirst()
     }
 
-    override fun isBlocked(messageBody: String, address: String, contactsRepo: ContactRepository): Boolean {
+    override fun findMatchingFilter(
+        messageBody: String,
+        address: String,
+        contactsRepo: ContactRepository
+    ): MessageContentFilter? {
         val isContact = contactsRepo.isContact(address)
         val contactName by lazy { if (isContact) contactsRepo.getContactName(address) else null }
 
         return Realm.getDefaultInstance().use { realm ->
             realm.where(MessageContentFilter::class.java)
                 .findAll()
-                .any { filter ->
+                .firstOrNull { filter ->
                     when {
                         !isContact -> MessageFilterMatcher.matches(filter, messageBody, address)
                         !filter.includeContacts -> false
                         else -> MessageFilterMatcher.matches(filter, messageBody, address, contactName)
                     }
                 }
+                ?.let(realm::copyFromRealm)
         }
     }
 

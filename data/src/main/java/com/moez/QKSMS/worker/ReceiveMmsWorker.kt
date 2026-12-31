@@ -51,6 +51,7 @@ import dev.octoshrimpy.quik.manager.ShortcutManager
 import dev.octoshrimpy.quik.receiver.MessageSentReceiver
 import dev.octoshrimpy.quik.repository.ContactRepository
 import dev.octoshrimpy.quik.repository.ConversationRepository
+import dev.octoshrimpy.quik.repository.FilteredMessageRepository
 import dev.octoshrimpy.quik.repository.MessageContentFilterRepository
 import dev.octoshrimpy.quik.repository.MessageRepository
 import dev.octoshrimpy.quik.repository.SyncRepository
@@ -87,6 +88,7 @@ class ReceiveMmsWorker(appContext: Context, workerParams: WorkerParameters)
     @Inject lateinit var updateBadge: UpdateBadge
     @Inject lateinit var shortcutManager: ShortcutManager
     @Inject lateinit var filterRepo: MessageContentFilterRepository
+    @Inject lateinit var filteredMessageRepo: FilteredMessageRepository
     @Inject lateinit var contactsRepo: ContactRepository
 
     override fun doWork(): Result {
@@ -187,10 +189,16 @@ class ReceiveMmsWorker(appContext: Context, workerParams: WorkerParameters)
                             else -> Unit
                         }
 
-                        val messageFilterAction = filterRepo.isBlocked(message.getText(), message.address, contactsRepo)
-                        if (messageFilterAction) {
-                            Timber.v("message dropped based on content filters")
+                        val matchingFilter = filterRepo.findMatchingFilter(message.getText(), message.address, contactsRepo)
+                        if (matchingFilter != null) {
+                            if (!prefs.dropFiltered.get()) {
+                                Timber.v("message moved to filtered messages based on content filters")
+                                filteredMessageRepo.save(message, matchingFilter)
+                            } else {
+                                Timber.v("message dropped based on content filters")
+                            }
                             messageRepo.deleteMessages(listOf(message.id))
+                            conversationRepo.updateConversations(listOf(message.threadId))
                             return Result.failure(inputData)
                         }
 

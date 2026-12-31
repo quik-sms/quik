@@ -30,6 +30,7 @@ import dev.octoshrimpy.quik.manager.NotificationManager
 import dev.octoshrimpy.quik.manager.ShortcutManager
 import dev.octoshrimpy.quik.repository.ContactRepository
 import dev.octoshrimpy.quik.repository.ConversationRepository
+import dev.octoshrimpy.quik.repository.FilteredMessageRepository
 import dev.octoshrimpy.quik.repository.MessageContentFilterRepository
 import dev.octoshrimpy.quik.repository.MessageRepository
 import dev.octoshrimpy.quik.repository.ScheduledMessageRepository
@@ -49,6 +50,7 @@ class InjectionWorkerFactory @Inject constructor(
     private val activeConversationManager: ActiveConversationManager,
     private val syncRepo: SyncRepository,
     private val filterRepo: MessageContentFilterRepository,
+    private val filteredMessageRepo: FilteredMessageRepository,
     private val contactRepo: ContactRepository,
 
 ) : WorkerFactory() {
@@ -75,6 +77,7 @@ class InjectionWorkerFactory @Inject constructor(
                 instance.notificationManager = notificationManager
                 instance.updateBadge =  updateBadge
                 instance.filterRepo = filterRepo
+                instance.filteredMessageRepo = filteredMessageRepo
                 instance.contactsRepo = contactRepo
             }
             is ReceiveMmsWorker -> {
@@ -88,6 +91,7 @@ class InjectionWorkerFactory @Inject constructor(
                 instance.notificationManager = notificationManager
                 instance.updateBadge = updateBadge
                 instance.filterRepo = filterRepo
+                instance.filteredMessageRepo = filteredMessageRepo
                 instance.contactsRepo = contactRepo
             }
         }

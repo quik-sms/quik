@@ -704,14 +704,20 @@ open class MessageRepositoryImpl @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-    override fun insertReceivedSms(subId: Int, address: String, body: String, sentTime: Long)
-    : Message {
+    override fun insertReceivedSms(
+        subId: Int,
+        address: String,
+        body: String,
+        sentTime: Long,
+        receivedTime: Long
+    ): Message {
         val threadId = TelephonyCompat.getOrCreateThreadId(context, address)
 
         // insert the message to the native content provider
         val values = contentValuesOf(
             Sms.ADDRESS to address,
             Sms.BODY to body,
+            Sms.DATE to receivedTime,
             Sms.DATE_SENT to sentTime,
             Sms.THREAD_ID to threadId
         )
@@ -719,33 +725,38 @@ open class MessageRepositoryImpl @Inject constructor(
         if (prefs.canUseSubId.get())
             values.put(Sms.SUBSCRIPTION_ID, subId)
 
-        val providerContentId = context.contentResolver.insert(Sms.Inbox.CONTENT_URI, values)
-            ?.let { insertedUri -> ContentUris.parseId(insertedUri) }
-            ?: 0
+        val message = synchronized(MessageStoreLock) {
+            val providerContentId = context.contentResolver.insert(Sms.Inbox.CONTENT_URI, values)
+                ?.let { insertedUri -> ContentUris.parseId(insertedUri) }
+                ?: 0
 
-        // insert the message to Realm
-        val message = Message().apply {
-            id = messageIds.newId()
+            // insert the message to Realm
+            Message().apply {
+                id = messageIds.newId()
 
-            this.address = address
-            this.body = body
-            this.dateSent = sentTime
-            this.threadId = threadId
-            this.subId = subId
+                this.address = address
+                this.body = body
+                this.dateSent = sentTime
+                this.threadId = threadId
+                this.subId = subId
 
-            date = System.currentTimeMillis()
+                date = receivedTime
 
-            contentId = providerContentId
-            boxId = Sms.MESSAGE_TYPE_INBOX
-            type = TYPE_SMS
-            read = (activeConversationManager.getActiveConversation() == threadId)
+                contentId = providerContentId
+                boxId = Sms.MESSAGE_TYPE_INBOX
+                type = TYPE_SMS
+                read = (activeConversationManager.getActiveConversation() == threadId)
+            }.also { message ->
+                Realm.getDefaultInstance().use { realm ->
+                    realm.executeTransaction { realm.copyToRealmOrUpdate(message) }
+                }
+            }
         }
 
         Realm.getDefaultInstance().use { realm ->
-            var managedMessage: Message? = null
-            realm.executeTransaction { managedMessage = realm.copyToRealmOrUpdate(message) }
+            realm.refresh()
 
-            managedMessage?.let { savedMessage ->
+            realm.where(Message::class.java).equalTo("id", message.id).findFirst()?.let { savedMessage ->
                 val parsedReaction = reactions.parseEmojiReaction(body)
                 if (parsedReaction != null) {
                     val targetMessage = reactions.findTargetMessage(
@@ -981,21 +992,23 @@ open class MessageRepositoryImpl @Inject constructor(
         }
 
     override fun deleteMessages(messageIds: Collection<Long>) =
-        Realm.getDefaultInstance().use { realm ->
-            realm.refresh()
+        synchronized(MessageStoreLock) {
+            Realm.getDefaultInstance().use { realm ->
+                realm.refresh()
 
-            realm.where(Message::class.java)
-                .anyOf("id", messageIds.toLongArray())
-                .findAll()
-                ?.let { messages ->
-                    messages.mapNotNull { message ->
-                        val uri = message.getUri()
-                        if (uri != Uri.EMPTY)
-                            context.contentResolver.delete(uri, null, null)
-                    }
+                realm.where(Message::class.java)
+                    .anyOf("id", messageIds.toLongArray())
+                    .findAll()
+                    ?.let { messages ->
+                        messages.mapNotNull { message ->
+                            val uri = message.getUri()
+                            if (uri != Uri.EMPTY)
+                                context.contentResolver.delete(uri, null, null)
+                        }
 
-                    realm.executeTransaction { messages.deleteAllFromRealm() }
-                } ?: Unit
+                        realm.executeTransaction { messages.deleteAllFromRealm() }
+                    } ?: Unit
+            }
         }
 
     override fun getOldMessageCounts(maxAgeDays: Int) =

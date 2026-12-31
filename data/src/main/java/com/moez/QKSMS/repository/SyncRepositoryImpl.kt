@@ -275,7 +275,10 @@ class SyncRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun syncMessage(uri: Uri, messageId: Long): Message? {
+    override fun syncMessage(uri: Uri, messageId: Long): Message? =
+        synchronized(MessageStoreLock) { syncMessageFromProvider(uri, messageId) }
+
+    private fun syncMessageFromProvider(uri: Uri, messageId: Long): Message? {
 
         // If we don't have a valid type, return null
         val type = when {
