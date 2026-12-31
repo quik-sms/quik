@@ -164,6 +164,7 @@
         <receiver android:name=".receiver.DeleteMessagesReceiver" />
         <receiver android:name=".receiver.BlockThreadReceiver" />
         <receiver android:name=".receiver.MessageMarkReceiver" />
+        <receiver android:name=".receiver.CopyOtpReceiver" android:exported="false" />
         <receiver
             android:name=".receiver.SpeakThreadsReceiver"
             android:exported="true">

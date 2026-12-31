@@ -47,6 +47,7 @@ import dev.octoshrimpy.quik.manager.PermissionManager
 import dev.octoshrimpy.quik.manager.ShortcutManager
 import dev.octoshrimpy.quik.mapper.CursorToPartImpl
 import dev.octoshrimpy.quik.receiver.BlockThreadReceiver
+import dev.octoshrimpy.quik.receiver.CopyOtpReceiver
 import dev.octoshrimpy.quik.receiver.DeleteMessagesReceiver
 import dev.octoshrimpy.quik.receiver.MessageMarkReceiver
 import dev.octoshrimpy.quik.receiver.RemoteMessagingReceiver
@@ -372,6 +373,30 @@ class NotificationManagerImpl @Inject constructor(
                     }
                 }
                 .forEach { notification.addAction(it) }
+
+        // ---- OTP copy-code action (one-tap copy from heads-up / shade) ----
+        conversation.lastMessage
+            ?.takeIf { !it.isMe() }
+            ?.let { OtpUtils.extract(it.getSummary()) }
+            ?.let { code ->
+                val copyIntent = Intent(context, CopyOtpReceiver::class.java)
+                    .putExtra("code", code)
+                    .putExtra("toast", context.getString(R.string.notification_code_copied, code))
+                val copyPI = PendingIntent.getBroadcast(
+                    context,
+                    "otp_copy".hashCode() xor threadId.toInt(),
+                    copyIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                notification.addAction(
+                    NotificationCompat.Action.Builder(
+                        R.drawable.ic_content_copy_black_24dp,
+                        context.getString(R.string.notification_copy_code, code),
+                        copyPI
+                    ).build()
+                )
+            }
+        // ---- end OTP copy-code action ----
 
         if (prefs.qkreply.get()) {
             notification.priority = NotificationCompat.PRIORITY_DEFAULT
