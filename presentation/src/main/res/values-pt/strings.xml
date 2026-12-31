@@ -176,7 +176,7 @@
     <string name="scheduled_empty_message_2">É no dia 23 de dezembro</string>
     <string name="scheduled_empty_message_3">Feliz aniversário! Já viste o tipo de amigo que sou, até me lembro do teu aniversário</string>
     <!--&#x200A; is a special character required at the end of this string to fix it's formatting in the app -->
-    <string name="scheduled_empty_message_3_timestamp">Enviar no dia 23 de dezembro</string>
+    <string name="scheduled_empty_message_3_timestamp">Enviar no dia 23 de dezembro </string>
     <string name="scheduled_compose_cd">Agendar mensagem</string>
     <string name="scheduled_options_title">Mensagem agendada</string>
     <string-array name="scheduled_options">
@@ -484,4 +484,6 @@
     <string name="notification_foreground_worker_channel_name">Serviço de notificação de receção de mensagens</string>
     <string name="main_permission_dismiss">Rejeitar</string>
     <string name="message_status_sim">SIM %1$d</string>
+    <string name="message_content_filters_dialog_error_empty">Introduza uma palavra, frase ou expressão regular</string>
+    <string name="message_content_filters_dialog_error_invalid_regex">Expressão regular inválida</string>
 </resources>
