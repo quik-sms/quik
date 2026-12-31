@@ -92,8 +92,7 @@
 
         <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:clipToPadding="false">
+            android:layout_height="wrap_content">
 
             <FrameLayout
                 android:id="@+id/cancelFrame"
@@ -139,9 +138,7 @@
                 android:layout_height="wrap_content"
                 android:layout_toStartOf="@id/sendNowIcon"
                 android:layout_toEndOf="@id/cancelFrame"
-                android:orientation="horizontal"
-                android:clipChildren="false"
-                android:clipToPadding="false">
+                android:orientation="horizontal">
 
                 <View
                     android:layout_width="0dp"
@@ -176,7 +173,9 @@
                         android:layout_marginTop="-10dp"
                         android:orientation="horizontal"
                         android:visibility="gone"
-                        tools:visibility="visible">
+                        tools:visibility="visible"
+                        android:clipToPadding="false"
+                        android:paddingBottom="6dp">
 
                         <TextView
                             android:id="@+id/reactionText"
@@ -195,7 +194,6 @@
                             android:textSize="16sp" />
 
                     </LinearLayout>
-
                 </LinearLayout>
             </LinearLayout>
 
