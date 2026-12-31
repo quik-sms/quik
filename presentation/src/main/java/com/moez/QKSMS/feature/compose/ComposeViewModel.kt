@@ -377,6 +377,18 @@ class ComposeViewModel @Inject constructor(
                 .autoDisposable(view.scope())
                 .subscribe { newState { copy() } }
 
+        // toggle the group sending mode and update the conversation saved value
+        view.optionsItemIntent
+            .filter {it == R.id.sendAsGroup}
+            .withLatestFrom(state) { _, state -> !state.sendAsGroup }
+            .doOnNext { newSendAsGroup -> newState { copy(sendAsGroup = newSendAsGroup) } }
+            .observeOn(Schedulers.io())
+            .withLatestFrom(conversation) { newSendAsGroup, conversation ->
+                conversationRepo.setSendAsGroup(conversation.id, newSendAsGroup)
+            }
+            .autoDisposable(view.scope())
+            .subscribe()
+
         // Show scheduled messages
         view.optionsItemIntent
             .filter {it == R.id.viewScheduledMessages}
