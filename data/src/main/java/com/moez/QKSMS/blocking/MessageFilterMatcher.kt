@@ -1,6 +1,7 @@
 package dev.octoshrimpy.quik.blocking
 
 import dev.octoshrimpy.quik.model.MessageContentFilter
+import timber.log.Timber
 import java.util.regex.PatternSyntaxException
 
 object MessageFilterMatcher {
@@ -17,6 +18,7 @@ object MessageFilterMatcher {
             matchesContent(filter, messageBody) &&
                 (matchesSender(filter, address) || (contactName != null && matchesSender(filter, contactName)))
         } catch (e: PatternSyntaxException) {
+            Timber.w("Invalid regex in content filter, skipping")
             false
         }
     }
