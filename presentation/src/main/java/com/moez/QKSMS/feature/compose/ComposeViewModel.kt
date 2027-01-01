@@ -381,7 +381,13 @@ class ComposeViewModel @Inject constructor(
         view.optionsItemIntent
             .filter {it == R.id.sendAsGroup}
             .withLatestFrom(state) { _, state -> !state.sendAsGroup }
-            .doOnNext { newSendAsGroup -> newState { copy(sendAsGroup = newSendAsGroup) } }
+            .doOnNext { newSendAsGroup ->
+                newState { copy(sendAsGroup = newSendAsGroup) }
+                context.makeToast(
+                    if (newSendAsGroup) R.string.compose_send_group_summary_on
+                    else R.string.compose_send_group_summary_off
+                )
+             }
             .observeOn(Schedulers.io())
             .withLatestFrom(conversation) { newSendAsGroup, conversation ->
                 conversationRepo.setSendAsGroup(conversation.id, newSendAsGroup)
