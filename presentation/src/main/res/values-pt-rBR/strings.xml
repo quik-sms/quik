@@ -59,7 +59,7 @@
     <string name="main_permission_required">Permissão necessária</string>
     <string name="main_permission_sms">O QUIK precisa de permissão para enviar e visualizar mensagens SMS</string>
     <string name="main_permission_contacts">O QUIK precisa de permissão para visualizar seus contatos</string>
-    <string name="main_permission_notifications">QUIK needs permission to display notifications</string>
+    <string name="main_permission_notifications">O QUIK precisa de permissão para exibir notificações</string>
     <string name="main_permission_allow">Permitir</string>
     <string name="drawer_inbox">Caixa de entrada</string>
     <string name="drawer_archived">Arquivadas</string>
@@ -76,6 +76,7 @@
     <string name="dialog_delete_title">Excluir</string>
     <plurals name="dialog_delete_message">
         <item quantity="one">Tem certeza que quer excluir esta conversa?</item>
+        <item quantity="many">Tem certeza que quer excluir %d conversas?</item>
         <item quantity="other">Tem certeza que quer excluir %d conversas?</item>
     </plurals>
     <string-array name="message_options">
@@ -93,7 +94,7 @@
     <string name="compose_send_group_summary">Destinatários e respostas serão visíveis para todos</string>
     <string name="compose_messages_empty">Este é o início da sua conversa. Diga algo legal!</string>
     <string name="compose_vcard_label">Cartão de contato</string>
-    <string name="compose_scheduled_for">Agendada para</string>
+    <string name="compose_scheduled_for">Horário agendado:</string>
     <string name="compose_scheduled_future">O tempo selecionado deve ser no futuro!</string>
     <string name="compose_scheduled_toast">Adicionada às mensagens agendadas</string>
     <string name="compose_hint">Escrever uma mensagem…</string>
@@ -144,8 +145,8 @@
     <string name="backup_restoring">Recuperando do backup</string>
     <string name="backup_loading">Carregando…</string>
     <string name="backup_never">Nunca</string>
-    <string name="backup_location_title">Backup location</string>
-    <string name="backup_location_summary">Set folder</string>
+    <string name="backup_location_title">Local do backup</string>
+    <string name="backup_location_summary">Definir pasta</string>
     <string name="backup_restore_title">Recuperar</string>
     <string name="backup_restore_summary">Selecione um backup</string>
     <string name="backup_restore_error_backup">Backup em andamento…</string>
@@ -153,12 +154,12 @@
     <string name="backup_restore_confirm_title">Recuperar do backup</string>
     <string name="backup_restore_stop_title">Parar de recuperar</string>
     <string name="backup_restore_stop_message">Mensagens que foram recuperadas permanecerão em seu dispositivo</string>
-    <string name="backup_select_location_rationale_title">Select backup location</string>
-    <string name="backup_select_location_rationale_message">Please select a folder to save your backups to</string>
-    <string name="backup_details">%1$s\n%2$d messages</string>
-    <string name="backup_selected_backup_error_title">Error</string>
-    <string name="backup_selected_backup_error_message">Couldn\'t read backup file</string>
-    <string name="backup_selected_backup_details_title">Backup details</string>
+    <string name="backup_select_location_rationale_title">Selecione o local do backup</string>
+    <string name="backup_select_location_rationale_message">Selecione uma pasta para salvar seus backups</string>
+    <string name="backup_details">%1$s\n%2$d mensagens</string>
+    <string name="backup_selected_backup_error_title">Erro</string>
+    <string name="backup_selected_backup_error_message">Não foi possível ler o arquivo de backup</string>
+    <string name="backup_selected_backup_details_title">Detalhes do backup</string>
     <string name="backup_restore_dialog_title">Backups</string>
     <string name="backup_restore_dialog_empty">Nenhum backup encontrado</string>
     <string name="backup_disclaimer">Atualmente, apenas SMS é suportado para Backup e Recuperação. Suporte a MMS e backups agendados virão em breve!</string>
@@ -241,6 +242,7 @@
     <string name="settings_auto_delete_warning_message">Se você continuar, %1$d mensagens serão excluídas agora</string>
     <plurals name="settings_auto_delete_summary">
         <item quantity="one">Após 1 dia</item>
+        <item quantity="many">Após %d dias</item>
         <item quantity="other">Após %d dias</item>
     </plurals>
     <string name="settings_long_as_mms_title">Enviar mensagens longas como MMS</string>
@@ -276,15 +278,17 @@
     <string name="blocking_unblock_title">Desbloquear</string>
     <plurals name="blocking_block_external">
         <item quantity="one">Seguir para %s e bloquear este número</item>
+        <item quantity="many">Seguir para %s e bloquear estes números</item>
         <item quantity="other">Seguir para %s e bloquear estes números</item>
     </plurals>
     <plurals name="blocking_unblock_external">
         <item quantity="one">Seguir para %s e permitir este número</item>
+        <item quantity="many">Seguir para %s e permitir estes números</item>
         <item quantity="other">Seguir para %s e permitir estes números</item>
     </plurals>
     <string name="about_title">Sobre</string>
     <string name="about_version_title">Versão</string>
-    <string name="about_developer_title">Desenvolvedor</string>
+    <string name="about_developer_title">Desenvolvedores</string>
     <string name="about_source_title">Código fonte</string>
     <string name="about_changelog_title">Changelog</string>
     <string name="about_contact_title">Contato</string>
@@ -324,6 +328,7 @@
     <string name="toast_copied">Copiada</string>
     <plurals name="notification_new_messages">
         <item quantity="one">Nova mensagem</item>
+        <item quantity="many">%s novas mensagens</item>
         <item quantity="other">%s novas mensagens</item>
     </plurals>
     <string name="notification_message_failed_title">Mensagem não enviada</string>
@@ -375,4 +380,110 @@
         <item>KKK</item>
         <item>Está bem</item>
     </string-array>
+    <string name="menu_mms_part_share">Compartilhar</string>
+    <string name="menu_mms_part_forward">Encaminhar</string>
+    <string name="menu_mms_part_open">Abrir em outro app</string>
+    <string name="main_menu_select_all">Selecionar tudo</string>
+    <string name="main_menu_send_now">Enviar agora</string>
+    <string name="main_menu_edit_message">Editar mensagem</string>
+    <string name="main_menu_rename_conversation">Renomear conversa</string>
+    <string name="main_sync_emojis">Processando reações com emoji…</string>
+    <string name="main_sender_draft">Rascunho: %s</string>
+    <string name="main_permission_dismiss">Dispensar</string>
+    <string name="scheduled_menu_send_now">Enviar agora</string>
+    <string name="scheduled_menu_edit_message">Editar mensagem</string>
+    <string name="message_management_title">Gerenciamento de mensagens</string>
+    <plurals name="dialog_delete_chat">
+        <item quantity="one">Tem certeza que quer excluir esta mensagem?</item>
+        <item quantity="many">Tem certeza que quer excluir %d mensagens?</item>
+        <item quantity="other">Tem certeza que quer excluir %d mensagens?</item>
+    </plurals>
+    <plurals name="dialog_send_now">
+        <item quantity="one">Tem certeza que quer enviar esta mensagem agora?</item>
+        <item quantity="many">Tem certeza que quer enviar %d mensagens agora?</item>
+        <item quantity="other">Tem certeza que quer enviar %d mensagens agora?</item>
+    </plurals>
+    <string name="dialog_edit_scheduled_message_title">Editar mensagem</string>
+    <string name="dialog_edit_scheduled_message">Ao editar esta mensagem, ela será removida do agendamento.\n\nNão se esqueça de reenviá-la na próxima tela, ou ela será perdida.\n\nDeseja continuar?</string>
+    <string name="dialog_edit_scheduled_message_positive_button">Sim, editar a mensagem</string>
+    <string name="dialog_clear_compose_title">Limpar mensagem</string>
+    <string name="dialog_clear_compose">Limpar a mensagem? Esta ação não pode ser desfeita.</string>
+    <string name="compose_send_group_summary_on">Destinatários e respostas serão visíveis para todos</string>
+    <string name="compose_send_group_summary_off">As mensagens serão enviadas separadamente para cada destinatário</string>
+    <string name="compose_scheduled_view">Mensagens agendadas para esta conversa</string>
+    <string name="compose_no_valid_recipients">Não é possível enviar para os outros participantes</string>
+    <string name="compose_menu_show_status">Mostrar status</string>
+    <string name="compose_reactions_title">Reações</string>
+    <string name="compose_attach_file_cd">Anexar qualquer arquivo</string>
+    <string name="compose_audio_message_cd">Gravar uma mensagem de áudio</string>
+    <string name="compose_schedule_cancel_cd">Cancelar agendamento da mensagem</string>
+    <string name="compose_record_audio_msg_cd">Gravar mensagem de áudio</string>
+    <string name="compose_record_audio_msg_abort_cd">Cancelar mensagem de áudio</string>
+    <string name="compose_record_audio_msg_attach_cd">Anexar mensagem de áudio</string>
+    <string name="compose_record_audio_msg_play_pause_cd">Reproduzir ou pausar mensagem de áudio</string>
+    <string name="compose_message_cancel">Cancelar</string>
+    <string name="compose_message_send_now">Enviar agora</string>
+    <string name="compose_message_sim">Número do SIM</string>
+    <string name="compose_message_item">Item da mensagem</string>
+    <string name="compose_message_attachment">Anexo</string>
+    <string name="compose_toast_drag_stt">Mova o botão de conversão de voz em texto para onde quiser</string>
+    <string name="message_status_sim">SIM %1$d</string>
+    <string name="message_body_too_long_to_display">⚠ A mensagem é longa. Copie ou salve para ver o texto completo</string>
+    <string name="clipboard_too_large_to_copy">O tamanho dos dados excede o limite da área de transferência</string>
+    <string name="clipboard_unable_to_copy_to">Não foi possível copiar para a área de transferência</string>
+    <string name="scheduled_send_cd">Agendar esta mensagem</string>
+    <string name="attachment_missing">Não encontrado</string>
+    <string name="settings_system_show_stt_title">Mostrar o botão de conversão de voz em texto</string>
+    <string name="settings_notification_previews_summary">Exibir nome e mensagem</string>
+    <string name="settings_notification_silent_title">Silenciar se não for um contato</string>
+    <string name="settings_notification_silent_summary">Silencia as notificações de mensagens de quem não está nos seus contatos</string>
+    <string name="settings_unread_at_top_title">Não lidas no topo</string>
+    <string name="settings_unread_at_top_summary">Mostrar conversas não lidas no topo</string>
+    <string name="settings_mms_weblink_title">Tratamento de links em mensagens</string>
+    <string name="settings_disable_screenshots_title">Desativar capturas de tela</string>
+    <string name="settings_diable_screenshots_summary">Impede que o sistema operacional e outros apps façam capturas de tela do app.</string>
+    <string name="message_content_filters_title">Filtros de conteúdo das mensagens</string>
+    <string name="message_content_filters_empty">Seus filtros de conteúdo das mensagens aparecerão aqui</string>
+    <string name="message_content_filters_add_cd">Criar um novo filtro</string>
+    <string name="message_content_filters_dialog_title">Descartar mensagens que correspondam a</string>
+    <string name="message_content_filters_dialog_hint">Palavra, frase ou expressão regular</string>
+    <string name="message_content_filters_dialog_case_switch">Diferenciar maiúsculas de minúsculas</string>
+    <string name="message_content_filters_dialog_regex_switch">Expressão regular</string>
+    <string name="message_content_filters_dialog_contacts_switch">Incluir contatos</string>
+    <string name="message_content_filters_dialog_create">Criar</string>
+    <string name="deduplicate_messages_category">Mensagens duplicadas</string>
+    <string name="deduplicate_messages_title">Remover mensagens duplicadas</string>
+    <string name="deduplicate_messages_summary">Verifica o banco de dados de mensagens e exclui todas as que são exatamente iguais às originais</string>
+    <string name="deduplicate_message_confirmation_dialog_message">O banco de dados de mensagens será verificado em busca de duplicatas, que serão removidas.\nIsso excluirá mensagens automaticamente, prossiga apenas se entender as consequências.</string>
+    <string name="auto_deduplicate_messages_title">Remover mensagens duplicadas automaticamente</string>
+    <string name="auto_deduplicate_messages_summary">As duplicatas serão removidas durante a sincronização. Atenção: isso excluirá mensagens automaticamente e, embora a chance de uma falsa duplicata seja muito baixa, ela ainda existe.\nTenha cuidado.</string>
+    <string name="deduplicating_messages_finished">Mensagens duplicadas removidas!</string>
+    <string name="deduplicating_messages_no_messages">Nenhuma mensagem duplicada encontrada.</string>
+    <string name="deduplicating_messages_failed">Falha ao remover mensagens duplicadas, tente novamente</string>
+    <string name="all_conversations_widget_title">Todas as conversas</string>
+    <string name="about_developer">Uma equipe de pessoas maravilhosas do mundo todo!</string>
+    <string name="button_clear">Limpar</string>
+    <plurals name="toast_archived">
+        <item quantity="one">Conversa arquivada</item>
+        <item quantity="many">%d conversas arquivadas</item>
+        <item quantity="other">%d conversas arquivadas</item>
+    </plurals>
+    <plurals name="toast_unarchived">
+        <item quantity="one">Conversa desarquivada</item>
+        <item quantity="many">%d conversas desarquivadas</item>
+        <item quantity="other">%d conversas desarquivadas</item>
+    </plurals>
+    <string name="notification_foreground_worker_title">Recebendo mensagem</string>
+    <string name="notification_foreground_worker_text">No Android 12 e em versões anteriores, uma notificação é necessária para o trabalho em segundo plano que permite receber mensagens.</string>
+    <string name="notification_foreground_worker_channel_name">Notificação do serviço de recebimento de mensagens</string>
+    <string name="notification_message_failed_action">Reenviar</string>
+    <string name="speak_no_messages">Nenhuma mensagem</string>
+    <string name="speak_unseen_messages">Ler mensagens não vistas em voz alta</string>
+    <string name="messageLinkHandling_dialog_title">Aviso de link externo</string>
+    <string name="messageLinkHandling_dialog_body">Alguns links podem não ser seguros ou redirecionar você inesperadamente. Confira o link abaixo antes de prosseguir:\n\n%1$s\n\nDeseja continuar?</string>
+    <string name="messageLinkHandling_dialog_positive">Sim, abrir o link</string>
+    <string name="messageLinkHandling_dialog_negative">Não</string>
+    <string name="error_stt_toast">Desculpe, ocorreu um erro ao carregar o serviço de conversão de voz em texto.</string>
+    <string name="stt_toast_extra_prompt">Fale sua mensagem</string>
+    <string name="messages_text_share_file_error">Ops! Algo deu errado ao compartilhar</string>
 </resources>

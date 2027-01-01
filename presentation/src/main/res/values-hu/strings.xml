@@ -175,7 +175,7 @@
     <string name="scheduled_empty_message_2">December 23-án</string>
     <string name="scheduled_empty_message_3">Boldog születésnapot! Látod milyen jó barát vagyok, hogy emlékszem a születésnapodra</string>
     <!--&#x200A; is a special character required at the end of this string to fix it's formatting in the app -->
-    <string name="scheduled_empty_message_3_timestamp">Küldés december 23-án</string>
+    <string name="scheduled_empty_message_3_timestamp">Küldés december 23-án </string>
     <string name="scheduled_compose_cd">Üzenet ütemezése</string>
     <string name="scheduled_options_title">Ütemezett üzenet</string>
     <string-array name="scheduled_options">
@@ -473,4 +473,8 @@
     <string name="compose_reactions_title">Reakciók</string>
     <string name="about_developer">Egy csodálatos emberekből álló csapat a világ minden tájáról!</string>
     <string name="notification_foreground_worker_channel_name">Üzenetfogadás értesítés</string>
+    <string name="main_permission_dismiss">Elvetés</string>
+    <string name="message_status_sim">SIM %1$d</string>
+    <string name="message_content_filters_dialog_error_empty">Adjon meg egy szót, kifejezést vagy reguláris kifejezést</string>
+    <string name="message_content_filters_dialog_error_invalid_regex">Érvénytelen reguláris kifejezés</string>
 </resources>

@@ -217,7 +217,7 @@
     <string name="scheduled_empty_message_2">23-go grudnia</string>
     <string name="scheduled_empty_message_3">Wszystkiego najlepszego z okazji urodzin! Spójrz, jakim jestem wspaniałym przyjacielem, pamiętając o twoich urodzinach</string>
     <!--&#x200A; is a special character required at the end of this string to fix it's formatting in the app -->
-    <string name="scheduled_empty_message_3_timestamp">Do wysłania 23-go grudnia</string>
+    <string name="scheduled_empty_message_3_timestamp">Do wysłania 23-go grudnia </string>
     <string name="scheduled_compose_cd">Zaplanuj wiadomość</string>
     <string name="scheduled_options_title">Zaplanowana wiadomość</string>
     <string name="attachment_missing">Brak załącznika</string>
@@ -509,4 +509,8 @@
     <string name="deduplicating_messages_failed">Deduplikacja wiadomości nie powiodła się. Spróbuj ponownie</string>
     <string name="about_developer">Zespół wspaniałych ludzi z całego świata!</string>
     <string name="notification_foreground_worker_channel_name">Powiadomienie dla modułu obsługującego odbiór wiadomości</string>
+    <string name="main_permission_dismiss">Odrzuć</string>
+    <string name="message_status_sim">SIM %1$d</string>
+    <string name="message_content_filters_dialog_error_empty">Wpisz słowo, frazę lub wyrażenie regularne</string>
+    <string name="message_content_filters_dialog_error_invalid_regex">Nieprawidłowe wyrażenie regularne</string>
 </resources>
