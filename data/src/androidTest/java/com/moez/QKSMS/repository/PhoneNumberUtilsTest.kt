@@ -21,6 +21,7 @@ package dev.octoshrimpy.quik.repository
 import androidx.test.InstrumentationRegistry
 import androidx.test.runner.AndroidJUnit4
 import dev.octoshrimpy.quik.util.PhoneNumberUtils
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -79,4 +80,48 @@ class PhoneNumberUtilsTest {
         assertFalse(phoneNumberUtils.compare("VM-ViCARE-S", "VZ-ViCARE-S"))
     }
 
+    @Test
+    fun restoreInternationalPrefix_simCountryCodeWithoutPlus_addsPlus() {
+        assertEquals("+33612345678", phoneNumberUtils.restoreInternationalPrefix("33612345678", "FR"))
+    }
+
+    @Test
+    fun restoreInternationalPrefix_nanpNumberWithLeadingOne_addsPlus() {
+        assertEquals("+12015550123", phoneNumberUtils.restoreInternationalPrefix("12015550123", "US"))
+    }
+
+    @Test
+    fun restoreInternationalPrefix_numberWithPlus_isUnchanged() {
+        assertEquals("+33612345678", phoneNumberUtils.restoreInternationalPrefix("+33612345678", "FR"))
+    }
+
+    @Test
+    fun restoreInternationalPrefix_nationalNumber_isUnchanged() {
+        assertEquals("0612345678", phoneNumberUtils.restoreInternationalPrefix("0612345678", "FR"))
+    }
+
+    @Test
+    fun restoreInternationalPrefix_nationalNumberFromAnotherRegion_isUnchanged() {
+        assertEquals("2015550123", phoneNumberUtils.restoreInternationalPrefix("2015550123", "FR"))
+    }
+
+    @Test
+    fun restoreInternationalPrefix_otherCountryCodeWithoutPlus_isUnchanged() {
+        assertEquals("4915123456789", phoneNumberUtils.restoreInternationalPrefix("4915123456789", "FR"))
+    }
+
+    @Test
+    fun restoreInternationalPrefix_shortCode_isUnchanged() {
+        assertEquals("36179", phoneNumberUtils.restoreInternationalPrefix("36179", "FR"))
+    }
+
+    @Test
+    fun restoreInternationalPrefix_senderId_isUnchanged() {
+        assertEquals("ViCARES", phoneNumberUtils.restoreInternationalPrefix("ViCARES", "FR"))
+    }
+
+    @Test
+    fun restoreInternationalPrefix_unknownRegion_isUnchanged() {
+        assertEquals("33612345678", phoneNumberUtils.restoreInternationalPrefix("33612345678", ""))
+    }
 }

@@ -20,6 +20,7 @@ package dev.octoshrimpy.quik.util
 
 import android.content.Context
 import android.telephony.PhoneNumberUtils
+import io.michaelrocks.libphonenumber.android.NumberParseException
 import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
 import io.michaelrocks.libphonenumber.android.Phonenumber
 import java.util.Locale
@@ -70,6 +71,26 @@ class PhoneNumberUtils @Inject constructor(context: Context) {
 
     fun normalizeNumber(number: String): String =
         number.filter { it.isLetterOrDigit() || it in "+*#" }
+
+    /**
+     * Restores the "+" of a number stored in international format without it (e.g. "33612345678"
+     * with a French SIM), which carriers reject as an invalid national number. Only a number that
+     * libphonenumber reads as starting with the calling code of [region] is rewritten.
+     */
+    fun restoreInternationalPrefix(number: String, region: String): String {
+        if (!number.all { it in '0'..'9' }) return number
+
+        val parsed = try {
+            phoneNumberUtil.parseAndKeepRawInput(number, region)
+        } catch (e: NumberParseException) {
+            return number
+        }
+        val hasCountryCodeWithoutPlus = parsed.countryCodeSource ==
+                Phonenumber.PhoneNumber.CountryCodeSource.FROM_NUMBER_WITHOUT_PLUS_SIGN
+        if (!hasCountryCodeWithoutPlus || !phoneNumberUtil.isValidNumber(parsed)) return number
+
+        return phoneNumberUtil.format(parsed, PhoneNumberUtil.PhoneNumberFormat.E164)
+    }
 
     private fun parse(number: CharSequence): Phonenumber.PhoneNumber? {
         return tryOrNull(false) { phoneNumberUtil.parse(number, countryCode) }
