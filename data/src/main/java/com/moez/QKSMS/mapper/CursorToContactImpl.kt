@@ -24,6 +24,7 @@ import android.provider.ContactsContract.CommonDataKinds.Phone
 import dev.octoshrimpy.quik.manager.PermissionManager
 import dev.octoshrimpy.quik.model.Contact
 import dev.octoshrimpy.quik.model.PhoneNumber
+import dev.octoshrimpy.quik.util.uniqueLookupKey
 import javax.inject.Inject
 
 class CursorToContactImpl @Inject constructor(
@@ -43,7 +44,8 @@ class CursorToContactImpl @Inject constructor(
                 Phone.DISPLAY_NAME,
                 Phone.PHOTO_URI,
                 Phone.STARRED,
-                Phone.CONTACT_LAST_UPDATED_TIMESTAMP
+                Phone.CONTACT_LAST_UPDATED_TIMESTAMP,
+                Phone.CONTACT_ID
         )
 
         const val COLUMN_ID = 0
@@ -56,10 +58,11 @@ class CursorToContactImpl @Inject constructor(
         const val COLUMN_PHOTO_URI = 7
         const val COLUMN_STARRED = 8
         const val CONTACT_LAST_UPDATED = 9
+        const val COLUMN_CONTACT_ID = 10
     }
 
     override fun map(from: Cursor) = Contact().apply {
-        lookupKey = from.getString(COLUMN_LOOKUP_KEY)
+        lookupKey = uniqueLookupKey(from.getString(COLUMN_LOOKUP_KEY), from.getLong(COLUMN_CONTACT_ID))
         name = from.getString(COLUMN_DISPLAY_NAME) ?: ""
         photoUri = from.getString(COLUMN_PHOTO_URI)
         numbers.add(PhoneNumber(

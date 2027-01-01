@@ -21,6 +21,7 @@ package dev.octoshrimpy.quik.mapper
 import android.content.Context
 import android.database.Cursor
 import android.provider.ContactsContract
+import dev.octoshrimpy.quik.util.uniqueLookupKey
 import javax.inject.Inject
 
 class CursorToContactGroupMemberImpl @Inject constructor(
@@ -31,7 +32,8 @@ class CursorToContactGroupMemberImpl @Inject constructor(
         private val URI = ContactsContract.Data.CONTENT_URI
         private val PROJECTION = arrayOf(
                 ContactsContract.Data.LOOKUP_KEY,
-                ContactsContract.Data.DATA1)
+                ContactsContract.Data.DATA1,
+                ContactsContract.Data.CONTACT_ID)
 
         private const val SELECTION = "${ContactsContract.Data.MIMETYPE}=?"
         private val SELECTION_ARGS = arrayOf(
@@ -39,10 +41,13 @@ class CursorToContactGroupMemberImpl @Inject constructor(
 
         private const val LOOKUP_KEY = 0
         private const val GROUP_ID = 1
+        private const val CONTACT_ID = 2
     }
 
     override fun map(from: Cursor): CursorToContactGroupMember.GroupMember {
-        return CursorToContactGroupMember.GroupMember(from.getString(LOOKUP_KEY), from.getLong(GROUP_ID))
+        return CursorToContactGroupMember.GroupMember(
+                uniqueLookupKey(from.getString(LOOKUP_KEY), from.getLong(CONTACT_ID)),
+                from.getLong(GROUP_ID))
     }
 
     override fun getGroupMembersCursor(): Cursor? {
