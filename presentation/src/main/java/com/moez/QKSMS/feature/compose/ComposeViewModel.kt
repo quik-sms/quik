@@ -235,6 +235,7 @@ class ComposeViewModel @Inject constructor(
                     messages
                 }
                 .switchMap { messages -> messages.asObservable() }
+                .filter { messages -> messages.isLoaded && messages.isValid }
                 .subscribe(messages::onNext)
 
         disposables += conversation
@@ -629,11 +630,12 @@ class ComposeViewModel @Inject constructor(
             .subscribe()
 
         // Scroll to search position
-        searchSelection
-                .filter { id -> id != -1L }
-                .doOnNext { id -> newState { copy(searchSelectionId = id) } }
-                .autoDisposable(view.scope())
-                .subscribe(view::scrollToMessage)
+        Observables.combineLatest(searchSelection, messages) { id, _ -> id }
+            .distinctUntilChanged()
+            .filter { id -> id != -1L }
+            .doOnNext { id -> newState { copy(searchSelectionId = id) } }
+            .autoDisposable(view.scope())
+            .subscribe(view::scrollToMessage)
 
         // Theme changes
         prefs.keyChanges

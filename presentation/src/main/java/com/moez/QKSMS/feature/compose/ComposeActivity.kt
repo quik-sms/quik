@@ -20,7 +20,6 @@ package dev.octoshrimpy.quik.feature.compose
 
 import android.Manifest
 import android.animation.LayoutTransition
-import android.app.Activity
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.ActivityNotFoundException
@@ -54,7 +53,6 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProviders
 import com.google.android.flexbox.FlexboxLayoutManager
-import com.google.android.material.snackbar.Snackbar
 import com.jakewharton.rxbinding2.view.clicks
 import com.jakewharton.rxbinding2.widget.textChanges
 import com.moez.QKSMS.common.QkMediaPlayer
@@ -609,7 +607,7 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
                     null
                 )
             }
-            .setNegativeButton(R.string.messageLinkHandling_dialog_negative) { _, _ -> { } }
+            .setNegativeButton(R.string.messageLinkHandling_dialog_negative) { _, _ -> run { } }
             .show()
     }
 
@@ -669,7 +667,7 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
             }
             try {
                 startActivityForResult(intent, ComposeView.SPEECH_RECOGNITION_REQUEST_CODE)
-            } catch (e: ActivityNotFoundException) {
+            } catch (_: ActivityNotFoundException) {
                 Toast.makeText(this, getString(R.string.error_stt_toast), Toast.LENGTH_SHORT).show()
             }
         }
@@ -726,10 +724,13 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
     }
 
     override fun scrollToMessage(id: Long) {
-        messageAdapter.data?.second
-            ?.indexOfLast { message -> message.id == id }
-            ?.takeIf { position -> position != -1 }
-            ?.let(binding.messageList::scrollToPosition)
+        // Use post here so that it will run on latest view updates
+        binding.messageList.post {
+            messageAdapter.data?.second
+                ?.indexOfLast { message -> message.id == id }
+                ?.takeIf { position -> position != -1 }
+                ?.let(binding.messageList::scrollToPosition)
+        }
     }
 
 
@@ -791,7 +792,7 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (resultCode != Activity.RESULT_OK)
+        if (resultCode != RESULT_OK)
             return
 
         when (requestCode) {
@@ -808,7 +809,7 @@ class ComposeActivity : QkThemedActivity(), ComposeView {
             ComposeView.SPEECH_RECOGNITION_REQUEST_CODE -> {
                 // check returned results are good
                 val match = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-                if ((match !== null) && (match.size > 0) && (!match[0].isNullOrEmpty())) {
+                if ((match !== null) && (match.isNotEmpty()) && (!match[0].isNullOrEmpty())) {
                     // populate message box with data returned by STT, set cursor to end, and focus
                     binding.message.append(match[0])
                     binding.message.setSelection(binding.message.text?.length ?: 0)
