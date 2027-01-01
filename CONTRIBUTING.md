@@ -37,26 +37,26 @@ To update the wiki, simply navigate to the [wiki tab](https://github.com/octoshr
 
 ## Fix Bugs 
 1. Find a bug that needs fixing. 
-2. Check for duplicates / resolved issues within the issues tab.
-    - Create new issue only if not already existing.
+2. Check for duplicates and/or resolved issues within the issues tab.
+    - Create a new issue only if one does not already exist.
 3. Fork the repository.
 4. Create a new branch, named according to issue you are fixing.
 5. Make your change.
-6. Test your change, either by building an APK or running on an emulator. 
+6. Test your change, either by building an APK or running on an emulator.
+    - Merely running the test suite does NOT count as testing. Please verify that your changes are functional and introduce no new bugs.
 7. Submit a pull request with your change.
 
 **We have a build action on each pull request.**\
 **If build fails, please edit the pull request in order to make the build succeed.**
 
-
 ## Add Features 
-1. Check for duplicates / resolved within issues tab.
-    - Submit the feature request only if not already existing.
+1. Check for duplicates and/or resolved within issues tab.
+    - If there is no feature request already open for your feature, please submit one before continuing.
 2. Fork the repository.
 3. Create a new branch, named according to the request you are implementing.
-4. Make your change. 
-    - **Note: Please make sure to provide detailed comments within your code to make reviewers and future contributors' lives easier.**
+4. Make your change, and make sure to follow the projects coding style and architecture.
 5. Test your change, either by building an APK or running on an emulator. 
+    - Merely running the test suite does NOT count as testing. Please verify that your changes are functional and introduce no new bugs.
 6. Submit a pull request with your change.
 
 **We have a build action on each pull request.**\
@@ -102,6 +102,8 @@ In addition, please try to keep pull requests atomic and singularly focused. Sub
 If you are stuck or in the middle of a larger code change, open up a draft pull request. That way you can receive help and suggestions while you are developing. \
 If you are stuck on something specific open up that draft PR, or hop on over to [matrix](https://matrix.to/#/#quik-sms:matrix.org) for suggestions.
 
+### Test Your Changes
+You MUST test your changes before you submit your pull request, and it is good practice to reproduce the bug before your change, and see if you can no longer reproduce the bug after your change. If you submit changes that you (not an AI agent) have not verified, you will be wasting everyone's time, and your PR will be closed.
 
 ### Set Java Version
 When building QUIK, make sure to download JDK 17 and specify an installation path for it. In Android Studio, you can do that in `Settings` > `Build, Execution, Deployment` > `Build Tools` > `Gradle`.
