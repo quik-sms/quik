@@ -81,6 +81,8 @@ import dev.octoshrimpy.quik.repository.ConversationRepository
 import dev.octoshrimpy.quik.repository.ConversationRepositoryImpl
 import dev.octoshrimpy.quik.repository.EmojiReactionRepository
 import dev.octoshrimpy.quik.repository.EmojiReactionRepositoryImpl
+import dev.octoshrimpy.quik.repository.FilteredMessageRepository
+import dev.octoshrimpy.quik.repository.FilteredMessageRepositoryImpl
 import dev.octoshrimpy.quik.repository.MessageContentFilterRepository
 import dev.octoshrimpy.quik.repository.MessageContentFilterRepositoryImpl
 import dev.octoshrimpy.quik.repository.MessageRepository
@@ -201,6 +203,9 @@ class AppModule(private var application: Application) {
 
     @Provides
     fun provideMessageContentFilterRepository(repository: MessageContentFilterRepositoryImpl): MessageContentFilterRepository = repository
+
+    @Provides
+    fun provideFilteredMessageRepository(repository: FilteredMessageRepositoryImpl): FilteredMessageRepository = repository
 
     @Provides
     fun provideContactRepository(repository: ContactRepositoryImpl): ContactRepository = repository

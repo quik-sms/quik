@@ -53,6 +53,20 @@
             app:title="@string/message_content_filters_title" />
 
         <dev.octoshrimpy.quik.common.widget.PreferenceView
+            android:id="@+id/dropFiltered"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:summary="@string/blocking_drop_filtered_summary"
+            app:title="@string/blocking_drop_filtered_title"
+            app:widget="@layout/settings_switch_widget" />
+
+        <dev.octoshrimpy.quik.common.widget.PreferenceView
+            android:id="@+id/filteredMessages"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:title="@string/filtered_messages_title" />
+
+        <dev.octoshrimpy.quik.common.widget.PreferenceView
             android:id="@+id/drop"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

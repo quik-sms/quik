@@ -171,14 +171,8 @@ class ContactRepositoryImpl @Inject constructor(
     }
 
     override fun isContact(address: String): Boolean {
-        val uri : Uri
-        if (address.contains('@')) {
-            uri = Uri.withAppendedPath(Email.CONTENT_FILTER_URI, Uri.encode(address))
-        } else {
-            uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(address))
-        }
         return context.contentResolver.query(
-            uri,
+            contactLookupUri(address),
             arrayOf(BaseColumns._ID),
             null,
             null,
@@ -186,6 +180,23 @@ class ContactRepositoryImpl @Inject constructor(
         )?.use { cursor ->
             cursor.count > 0
         } ?: false
+    }
+
+    override fun getContactName(address: String): String? {
+        return context.contentResolver.query(
+            contactLookupUri(address),
+            arrayOf(ContactsContract.Contacts.DISPLAY_NAME),
+            null,
+            null,
+            null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+    }
+
+    private fun contactLookupUri(address: String): Uri = when {
+        address.contains('@') -> Uri.withAppendedPath(Email.CONTENT_FILTER_URI, Uri.encode(address))
+        else -> Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(address))
     }
 
 }

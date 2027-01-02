@@ -37,7 +37,7 @@ class QkRealmMigration @Inject constructor(
 ) : RealmMigration {
 
     companion object {
-        const val SCHEMA_VERSION: Long = 15
+        const val SCHEMA_VERSION: Long = 17
     }
 
     @SuppressLint("ApplySharedPref")
@@ -298,6 +298,34 @@ class QkRealmMigration @Inject constructor(
             }
 
             version ++
+        }
+
+        if (version == 15L) {
+            realm.schema.get("MessageContentFilter")
+                ?.addField("senderValue", String::class.java, FieldAttribute.REQUIRED)
+                ?.addField("senderCaseSensitive", Boolean::class.java, FieldAttribute.REQUIRED)
+                ?.addField("senderIsRegex", Boolean::class.java, FieldAttribute.REQUIRED)
+                ?.transform { filter ->
+                    filter.setString("senderValue", "")
+                    filter.setBoolean("senderCaseSensitive", false)
+                    filter.setBoolean("senderIsRegex", false)
+                }
+
+            version++
+        }
+
+        if (version == 16L) {
+            realm.schema.create("FilteredMessage")
+                .addField("id", Long::class.java, FieldAttribute.PRIMARY_KEY, FieldAttribute.REQUIRED)
+                .addField("address", String::class.java, FieldAttribute.REQUIRED)
+                .addField("body", String::class.java, FieldAttribute.REQUIRED)
+                .addField("date", Long::class.java, FieldAttribute.REQUIRED)
+                .addField("subId", Int::class.java, FieldAttribute.REQUIRED)
+                .addField("isMms", Boolean::class.java, FieldAttribute.REQUIRED)
+                .addField("filterSender", String::class.java, FieldAttribute.REQUIRED)
+                .addField("filterContent", String::class.java, FieldAttribute.REQUIRED)
+
+            version++
         }
 
         check(version >= SCHEMA_VERSION) {

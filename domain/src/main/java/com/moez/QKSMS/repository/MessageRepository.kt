@@ -95,7 +95,13 @@ interface MessageRepository {
 
     fun cancelDelayedSmsAlarm(messageId: Long)
 
-    fun insertReceivedSms(subId: Int, address: String, body: String, sentTime: Long): Message
+    fun insertReceivedSms(
+        subId: Int,
+        address: String,
+        body: String,
+        sentTime: Long,
+        receivedTime: Long = System.currentTimeMillis()
+    ): Message
 
     fun deleteMessages(messageIds: Collection<Long>)
 

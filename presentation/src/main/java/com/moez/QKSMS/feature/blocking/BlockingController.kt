@@ -32,6 +32,7 @@ import dev.octoshrimpy.quik.feature.blocking.manager.BlockingManagerController
 import dev.octoshrimpy.quik.feature.blocking.messages.BlockedMessagesController
 import dev.octoshrimpy.quik.feature.blocking.numbers.BlockedNumbersController
 import dev.octoshrimpy.quik.feature.blocking.filters.MessageContentFiltersController
+import dev.octoshrimpy.quik.feature.blocking.filtered.FilteredMessagesController
 import dev.octoshrimpy.quik.injection.appComponent
 import dev.octoshrimpy.quik.databinding.BlockingControllerBinding
 import javax.inject.Inject
@@ -46,6 +47,8 @@ class BlockingController : QkController<BlockingControllerBinding, BlockingView,
     override val messageContentFiltersIntent get() = binding.messageContentFilters.clicks()
     override val blockedMessagesIntent get() = binding.blockedMessages.clicks()
     override val dropClickedIntent get() = binding.drop.clicks()
+    override val dropFilteredClickedIntent get() = binding.dropFiltered.clicks()
+    override val filteredMessagesIntent get() = binding.filteredMessages.clicks()
 
     @Inject lateinit var colors: Colors
     @Inject override lateinit var presenter: BlockingPresenter
@@ -71,6 +74,8 @@ class BlockingController : QkController<BlockingControllerBinding, BlockingView,
         binding.blockingManager.summary = state.blockingManager
         binding.drop.checkbox?.isChecked = state.dropEnabled
         binding.blockedMessages.isEnabled = !state.dropEnabled
+        binding.dropFiltered.checkbox?.isChecked = state.dropFilteredEnabled
+        binding.filteredMessages.isEnabled = !state.dropFilteredEnabled
     }
 
     override fun openBlockedNumbers() {
@@ -87,6 +92,12 @@ class BlockingController : QkController<BlockingControllerBinding, BlockingView,
 
     override fun openBlockedMessages() {
         router.pushController(RouterTransaction.with(BlockedMessagesController())
+                .pushChangeHandler(QkChangeHandler())
+                .popChangeHandler(QkChangeHandler()))
+    }
+
+    override fun openFilteredMessages() {
+        router.pushController(RouterTransaction.with(FilteredMessagesController())
                 .pushChangeHandler(QkChangeHandler())
                 .popChangeHandler(QkChangeHandler()))
     }

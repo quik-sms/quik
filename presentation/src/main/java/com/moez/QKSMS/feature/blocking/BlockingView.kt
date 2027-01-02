@@ -28,9 +28,12 @@ interface BlockingView : QkViewContract<BlockingState> {
     val messageContentFiltersIntent: Observable<*>
     val blockedMessagesIntent: Observable<*>
     val dropClickedIntent: Observable<*>
+    val dropFilteredClickedIntent: Observable<*>
+    val filteredMessagesIntent: Observable<*>
 
     fun openBlockingManager()
     fun openBlockedNumbers()
     fun openMessageContentFilters()
     fun openBlockedMessages()
+    fun openFilteredMessages()
 }

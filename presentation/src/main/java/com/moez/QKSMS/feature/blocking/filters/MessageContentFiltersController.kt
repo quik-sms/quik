@@ -20,6 +20,8 @@ package dev.octoshrimpy.quik.feature.blocking.filters
 
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.EditText
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import com.jakewharton.rxbinding2.view.clicks
 import com.uber.autodispose.android.lifecycle.scope
@@ -91,8 +93,8 @@ class MessageContentFiltersController : QkController<MessageContentFiltersContro
             .autoDisposable(scope())
             .subscribe { pref ->
                 pref.checkbox?.let { it.isChecked = !it.isChecked }
-                val regexChecked = layout.regexp.checkbox?.isChecked ?: false
-                layout.caseSensitivity.isEnabled = !regexChecked
+                layout.caseSensitivity.isEnabled = !layout.regexp.isChecked()
+                layout.senderCaseSensitivity.isEnabled = !layout.senderRegexp.isChecked()
             }
 
         val dialog = AlertDialog.Builder(activity!!)
@@ -105,29 +107,52 @@ class MessageContentFiltersController : QkController<MessageContentFiltersContro
     }
 
     private fun saveFilterIfValid(layout: MessageContentFiltersAddDialogBinding, dialog: AlertDialog) {
-        val regexChecked = layout.regexp.checkbox?.isChecked ?: false
-        val text = layout.input.text.toString().trim()
-        when {
-            text.isBlank() -> layout.input.error = activity!!.getString(
-                R.string.message_content_filters_dialog_error_empty)
-
-            // Check if regex is valid. We must use tryOrNull or otherwise risk leaking PII
-            regexChecked && tryOrNull(logOnError = false) { Regex(text) } == null ->
-                layout.input.error = activity!!.getString(
-                    R.string.message_content_filters_dialog_error_invalid_regex)
-
-            else -> {
-                saveFilterSubject.onNext(
-                    MessageContentFilterData(
-                        text,
-                        (layout.caseSensitivity.checkbox?.isChecked == true) && !regexChecked,
-                        regexChecked,
-                        layout.contacts.checkbox?.isChecked == true
-                    )
-                )
-                dialog.dismiss()
-            }
-        }
+        val data = createFilter(layout) ?: return
+        saveFilterSubject.onNext(data)
+        dialog.dismiss()
     }
+
+    private fun createFilter(layout: MessageContentFiltersAddDialogBinding): MessageContentFilterData? {
+        val contentRegex = layout.regexp.isChecked()
+        val senderRegex = layout.senderRegexp.isChecked()
+        val content = layout.input.text.toString().trim()
+        val sender = layout.senderInput.text.toString().trim()
+
+        if (content.isEmpty() && sender.isEmpty()) {
+            showError(layout.input, R.string.message_content_filters_dialog_error_empty)
+            return null
+        }
+
+        if (senderRegex && !isValidRegex(sender)) {
+            showError(layout.senderInput, R.string.message_content_filters_dialog_error_invalid_regex)
+            return null
+        }
+
+        if (contentRegex && !isValidRegex(content)) {
+            showError(layout.input, R.string.message_content_filters_dialog_error_invalid_regex)
+            return null
+        }
+
+        return MessageContentFilterData(
+            value = content,
+            caseSensitive = layout.caseSensitivity.isChecked() && !contentRegex,
+            isRegex = contentRegex,
+            includeContacts = layout.contacts.isChecked(),
+            senderValue = sender,
+            senderCaseSensitive = layout.senderCaseSensitivity.isChecked() && !senderRegex,
+            senderIsRegex = senderRegex
+        )
+    }
+
+    private fun showError(input: EditText, @StringRes message: Int) {
+        input.error = activity?.getString(message)
+        input.requestFocus()
+    }
+
+    // Check if regex is valid. We must use tryOrNull or otherwise risk leaking PII
+    private fun isValidRegex(pattern: String): Boolean =
+        tryOrNull(logOnError = false) { Regex(pattern) } != null
+
+    private fun PreferenceView.isChecked(): Boolean = checkbox?.isChecked == true
 
 }
